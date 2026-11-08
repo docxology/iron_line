@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Cite this versioned source; no DOI or prior publication is claimed."
+title: "The Iron Line: Documented Recovery and Recorded Target Comparisons"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Friedman
+    given-names: Daniel Ari
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+    affiliation: "Active Inference Institute"
+    email: "daniel@activeinference.institute"
+license: Apache-2.0
+abstract: "A bounded native instrument for scenario-bound recorded exercise-target comparisons, not recovery certification. Prose is CC-BY-4.0; code is Apache-2.0."
+keywords:
+  - documented recovery
+  - recorded exercises
+  - contingency planning

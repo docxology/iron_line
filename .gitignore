@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+output/
+iron-report.json
+iron-archive.json
+iron-envelope.json
+iron-replayed-report.json
+archive.json

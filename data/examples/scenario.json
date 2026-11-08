@@ -1,0 +1,15 @@
+{
+  "subject_id": "synthetic:artifact-service",
+  "scenario_id": "artifact-store-loss",
+  "disruption": "The selected artifact store is unavailable; the exercise restores a declared manifest from a separate snapshot.",
+  "restored_condition": "The selected manifest matches the declared snapshot and the restored document is readable in the exercise environment.",
+  "procedure_ref": "synthetic:procedure-v1-caller-declared",
+  "procedure_digest": "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  "environment_ref": "synthetic:environment-v1-caller-declared",
+  "environment_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "max_restore_seconds": 1800,
+  "max_recovery_point_gap_seconds": 900,
+  "required_outcomes": ["manifest-check", "document-readable"],
+  "review_window_days": 30,
+  "source_refs": ["synthetic:scenario-declaration"]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:iron-line:declaration:1.0",
+  "title": "Iron supported valid declaration",
+  "description": "Documents fully typed rows. Native intake additionally retains malformed rows as unavailable. The strict JSON decoder rejects duplicate fields, floats (including 1.0), nonfinite numbers, and unpaired Unicode surrogates before intake.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "subject_id", "scenarios", "exercises"],
+  "properties": {
+    "schema_version": {"const": "iron.declaration/1.0"},
+    "subject_id": {"$ref": "#/$defs/text"},
+    "scenarios": {"type": "array", "items": {"$ref": "#/$defs/scenario"}},
+    "exercises": {"type": "array", "items": {"$ref": "#/$defs/exercise"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "seconds": {"type": ["integer", "null"], "minimum": 0},
+    "scenario": {
+      "type": "object", "additionalProperties": false,
+      "required": ["subject_id", "scenario_id", "disruption", "restored_condition", "procedure_ref", "procedure_digest", "environment_ref", "environment_digest", "max_restore_seconds", "max_recovery_point_gap_seconds", "required_outcomes", "review_window_days", "source_refs"],
+      "properties": {
+        "subject_id": {"$ref": "#/$defs/text"}, "scenario_id": {"$ref": "#/$defs/text"},
+        "disruption": {"$ref": "#/$defs/text"}, "restored_condition": {"$ref": "#/$defs/text"},
+        "procedure_ref": {"$ref": "#/$defs/text"}, "procedure_digest": {"$ref": "#/$defs/digest"},
+        "environment_ref": {"$ref": "#/$defs/text"}, "environment_digest": {"$ref": "#/$defs/digest"},
+        "max_restore_seconds": {"$ref": "#/$defs/seconds"},
+        "max_recovery_point_gap_seconds": {"$ref": "#/$defs/seconds"},
+        "required_outcomes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "review_window_days": {"type": "integer", "minimum": 0}, "source_refs": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false, "required": ["outcome_id", "result", "source_refs"],
+      "properties": {
+        "outcome_id": {"$ref": "#/$defs/text"},
+        "result": {"enum": ["IRON_MET", "IRON_FAILED", "IRON_UNRECORDED"]},
+        "source_refs": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "exercise": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exercise_id", "scenario_id", "scenario_digest", "procedure_digest", "environment_ref", "environment_digest", "performed_on", "restore_seconds", "recovery_point_gap_seconds", "outcomes", "source_refs"],
+      "properties": {
+        "exercise_id": {"$ref": "#/$defs/text"}, "scenario_id": {"$ref": "#/$defs/text"},
+        "scenario_digest": {"$ref": "#/$defs/digest"}, "procedure_digest": {"$ref": "#/$defs/digest"},
+        "environment_ref": {"$ref": "#/$defs/text"}, "environment_digest": {"$ref": "#/$defs/digest"},
+        "performed_on": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "restore_seconds": {"$ref": "#/$defs/seconds"}, "recovery_point_gap_seconds": {"$ref": "#/$defs/seconds"},
+        "outcomes": {"type": "array", "items": {"$ref": "#/$defs/outcome"}}, "source_refs": {"$ref": "#/$defs/refs"}
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "iron_line",
+  "color": "iron",
+  "question": "What recovery is documented for this named disruption, and which declared targets are supported or missed by its recorded exercise?",
+  "job": "Compare every recorded episode against its content-bound scenario, procedure, environment, targets, required outcomes, and review window.",
+  "must_not_become": "Recovery, reliability, resilience, uptime, custody, competence, compliance, consent, or permission certification; no best-run or aggregate success.",
+  "opus_stage": null,
+  "working_position": null,
+  "package_name": "iron_line",
+  "registry_noun": "recovery comparison requirements",
+  "verdict_noun": "scenario-and-episode comparison vector"
+}

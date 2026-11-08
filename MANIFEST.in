@@ -1,0 +1,6 @@
+include README.md STANDALONE.md AGENTS.md CHANGELOG.md CITATION.cff LICENSE LICENSE-CONTENT NOTICE
+recursive-include src *.py
+recursive-include tests *.py
+recursive-include docs *.md *.yaml *.bib
+recursive-include data *.json
+recursive-include .github *.yml *.yaml

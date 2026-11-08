@@ -1,0 +1,5 @@
+# Conclusion
+
+Iron's narrow contribution is an inspectable calculation over declared scenario identity, exercise dates, integer measurements and required outcome records. It preserves simultaneous misses, missing material and aging, and it keeps every episode rather than choosing the best run. Complete report/archive/replay/envelope correspondence exposes what was compared without authenticating what happened. The operational question remains bounded: what recovery is documented here, for this disruption, at this review date?
+
+Separate packaging keeps this calculation outside existing custody and care schemas by explicit architectural choice. It is not a demonstration that a typed Silver or Blue extension would lose the required distinctions, nor evidence of an observed independent need. The synthetic examples make the computation legible; they do not certify future performance, compliance, resilience or permission. Any subsequent verification, artifact generation or release must carry its own exercised evidence and disclosure review.
