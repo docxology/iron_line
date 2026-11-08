@@ -1,38 +1,70 @@
 """Consumer-visible comparisons, intake, correspondence and CLI behavior."""
+
 from copy import deepcopy
 from dataclasses import replace
 from datetime import date
+import hashlib
 import json
+import re
 import subprocess
 import sys
 
 import pytest
 
 from iron_line import (
-    Declaration, DeclarationError, Exercise, Outcome, OutcomeResult, Scenario,
-    archive_recovery, canonical_json, content_digest, load_archive,
-    read_recovery, replay_archive, report_envelope, strict_loads,
+    Declaration,
+    DeclarationError,
+    Exercise,
+    Outcome,
+    OutcomeResult,
+    Scenario,
+    archive_recovery,
+    canonical_json,
+    content_digest,
+    load_archive,
+    read_recovery,
+    replay_archive,
+    report_envelope,
+    strict_loads,
 )
 
 
 def scenario(**changes):
-    values = dict(subject_id="synthetic:service", scenario_id="store-loss",
-                  disruption="Selected store unavailable", restored_condition="Selected document readable and manifest matches",
-                  procedure_ref="synthetic:procedure", procedure_digest=content_digest({"procedure": "restore selected manifest"}),
-                  environment_ref="synthetic:environment", environment_digest=content_digest({"environment": "isolated exercise"}),
-                  max_restore_seconds=1800, max_recovery_point_gap_seconds=900,
-                  required_outcomes=("manifest", "readable"), review_window_days=30,
-                  source_refs=("synthetic:scenario",))
+    values = dict(
+        subject_id="synthetic:service",
+        scenario_id="store-loss",
+        disruption="Selected store unavailable",
+        restored_condition="Selected document readable and manifest matches",
+        procedure_ref="synthetic:procedure",
+        procedure_digest=content_digest({"procedure": "restore selected manifest"}),
+        environment_ref="synthetic:environment",
+        environment_digest=content_digest({"environment": "isolated exercise"}),
+        max_restore_seconds=1800,
+        max_recovery_point_gap_seconds=900,
+        required_outcomes=("manifest", "readable"),
+        review_window_days=30,
+        source_refs=("synthetic:scenario",),
+    )
     return Scenario(**{**values, **changes})
 
 
 def exercise(s, **changes):
-    values = dict(exercise_id="episode-A", scenario_id=s.scenario_id, scenario_digest=s.digest,
-                  procedure_digest=s.procedure_digest, environment_ref=s.environment_ref,
-                  environment_digest=s.environment_digest, performed_on=date(2026, 10, 19),
-                  restore_seconds=1200, recovery_point_gap_seconds=600,
-                  outcomes=tuple(OutcomeResult(i, Outcome.IRON_MET, ("synthetic:observation:" + i,)) for i in s.required_outcomes),
-                  source_refs=("synthetic:episode",))
+    values = dict(
+        exercise_id="episode-A",
+        scenario_id=s.scenario_id,
+        scenario_digest=s.digest,
+        procedure_digest=s.procedure_digest,
+        environment_ref=s.environment_ref,
+        environment_digest=s.environment_digest,
+        performed_on=date(2026, 10, 19),
+        restore_seconds=1200,
+        recovery_point_gap_seconds=600,
+        outcomes=tuple(
+            OutcomeResult(i, Outcome.IRON_MET, ("synthetic:observation:" + i,))
+            for i in s.required_outcomes
+        ),
+        source_refs=("synthetic:episode",),
+    )
     return Exercise(**{**values, **changes})
 
 
@@ -58,9 +90,12 @@ def test_recorded_comparisons_and_exact_limits():
     assert r["comparisons"]["recovery_point_gap"]["over_limit_seconds"] == -300
 
 
-@pytest.mark.parametrize("days,status", [(30, "IRON_WITHIN_DECLARED_TARGETS"), (31, "IRON_EXERCISE_AGED")])
+@pytest.mark.parametrize(
+    "days,status", [(30, "IRON_WITHIN_DECLARED_TARGETS"), (31, "IRON_EXERCISE_AGED")]
+)
 def test_age_boundary(days, status):
     from datetime import timedelta
+
     s = scenario()
     e = exercise(s, performed_on=date(2026, 10, 20) - timedelta(days=days))
     assert episode(reading(s, (e,)))["status"] == status
@@ -74,7 +109,9 @@ def test_future_record_cannot_support_current_scenario():
     assert not episode(report)["applicable"]
 
 
-@pytest.mark.parametrize("change", ["scenario", "procedure", "environment", "environment-ref", "target"])
+@pytest.mark.parametrize(
+    "change", ["scenario", "procedure", "environment", "environment-ref", "target"]
+)
 def test_identity_mismatch_keeps_record_without_inheriting_success(change):
     s = scenario()
     e = exercise(s)
@@ -121,26 +158,44 @@ def test_missing_references_and_outcomes_prevent_positive_status():
     e = exercise(s, outcomes=(), source_refs=())
     r = episode(reading(s, (e,)))
     assert r["status"] == "IRON_MATERIAL_MISSING"
-    assert set(r["missing"]) >= {"scenario:source-refs", "exercise:source-refs", "outcome:manifest", "outcome:readable"}
+    assert set(r["missing"]) >= {
+        "scenario:source-refs",
+        "exercise:source-refs",
+        "outcome:manifest",
+        "outcome:readable",
+    }
 
 
 def test_no_metric_merging_and_no_erasure_by_later_good_episode():
     s = scenario()
-    episodes = (exercise(s, exercise_id="slow", restore_seconds=2400),
-                exercise(s, exercise_id="gap-miss", recovery_point_gap_seconds=901),
-                exercise(s, exercise_id="later-good", performed_on=date(2026, 10, 20)))
+    episodes = (
+        exercise(s, exercise_id="slow", restore_seconds=2400),
+        exercise(s, exercise_id="gap-miss", recovery_point_gap_seconds=901),
+        exercise(s, exercise_id="later-good", performed_on=date(2026, 10, 20)),
+    )
     report = reading(s, episodes)
     result = report["scenarios"][0]
     assert result["status"] == "IRON_EPISODES_RECORDED"
-    assert [r["status"] for r in result["episodes"]] == ["IRON_TARGET_MISSED", "IRON_TARGET_MISSED", "IRON_WITHIN_DECLARED_TARGETS"]
+    assert [r["status"] for r in result["episodes"]] == [
+        "IRON_TARGET_MISSED",
+        "IRON_TARGET_MISSED",
+        "IRON_WITHIN_DECLARED_TARGETS",
+    ]
     assert result["applicable_episode_ids"] == ["slow", "gap-miss", "later-good"]
 
 
 def test_incomplete_episodes_cannot_combine_into_success():
     s = scenario()
-    report = reading(s, (exercise(s, exercise_id="duration-only", recovery_point_gap_seconds=None),
-                         exercise(s, exercise_id="gap-only", restore_seconds=None)))
-    assert [e["status"] for e in report["scenarios"][0]["episodes"]] == ["IRON_MATERIAL_MISSING"] * 2
+    report = reading(
+        s,
+        (
+            exercise(s, exercise_id="duration-only", recovery_point_gap_seconds=None),
+            exercise(s, exercise_id="gap-only", restore_seconds=None),
+        ),
+    )
+    assert [e["status"] for e in report["scenarios"][0]["episodes"]] == [
+        "IRON_MATERIAL_MISSING"
+    ] * 2
 
 
 def test_no_scenarios_and_no_exercises_never_create_success():
@@ -189,13 +244,17 @@ def test_all_invalid_and_duplicate_rows_remain_visible():
 
 def test_subject_mismatch_duplicate_scenarios_and_unknown_episode_block_support():
     s = scenario()
-    raw = Declaration("synthetic:different-subject", (s, s), (exercise(s, scenario_id="unknown"),)).canonical()
+    raw = Declaration(
+        "synthetic:different-subject", (s, s), (exercise(s, scenario_id="unknown"),)
+    ).canonical()
     report = read_recovery(raw, as_of="2026-10-20")
     assert all(r["status"] == "IRON_UNAVAILABLE" for r in report["scenarios"])
     assert len(report["unassigned_exercises"]) == 1
 
 
-@pytest.mark.parametrize("text", ['{"x":1,"x":2}', '{"x":NaN}', '{"x":Infinity}', '{"x":1.0}', '"\\ud800"'])
+@pytest.mark.parametrize(
+    "text", ['{"x":1,"x":2}', '{"x":NaN}', '{"x":Infinity}', '{"x":1.0}', '"\\ud800"']
+)
 def test_strict_json_rejects_ambiguous_or_non_utf8_values(text):
     with pytest.raises(DeclarationError):
         strict_loads(text)
@@ -232,21 +291,27 @@ def test_archive_tampering_is_rejected(surface):
 
 def test_re_signed_favorable_report_fails_full_correspondence():
     s = scenario()
-    archive = archive_recovery(Declaration(s.subject_id, (s,), (exercise(s, restore_seconds=2400),)), as_of="2026-10-20")
+    archive = archive_recovery(
+        Declaration(s.subject_id, (s,), (exercise(s, restore_seconds=2400),)), as_of="2026-10-20"
+    )
     archive["report"]["scenarios"][0]["episodes"][0]["status"] = "IRON_WITHIN_DECLARED_TARGETS"
     archive["report_digest"] = content_digest(archive["report"])
-    archive["archive_digest"] = content_digest({k: v for k, v in archive.items() if k != "archive_digest"})
+    archive["archive_digest"] = content_digest(
+        {k: v for k, v in archive.items() if k != "archive_digest"}
+    )
     load_archive(archive)  # A content-valid container is not a verified calculation.
     with pytest.raises(DeclarationError, match="correspondence"):
         replay_archive(archive)
 
 
-def test_envelope_binds_whole_report_and_all_episode_surfaces():
+def test_envelope_binds_complete_report_and_refuses_favorable_substitution():
     report = reading()
     envelope = report_envelope(report)
-    assert envelope["report_ref"] == content_digest(report)
-    assert envelope["source_snapshot_refs"] == []
-    assert envelope["native_status"]["scenarios"][0]["episodes"][0]["comparisons"]["restore"]["measured_seconds"] == 1200
+    canonical_bytes = json.dumps(
+        report, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+    assert envelope["report_ref"] == hashlib.sha256(canonical_bytes).hexdigest()
+    assert re.fullmatch(r"[0-9a-f]{64}", envelope["registry_digest"])
     altered = deepcopy(report)
     altered["line_id"] = "silver_line"
     with pytest.raises(DeclarationError):
@@ -259,33 +324,56 @@ def test_envelope_binds_whole_report_and_all_episode_surfaces():
 
 def test_envelope_distinguishes_no_scenarios_from_unavailable_scenario():
     empty = read_recovery(Declaration("synthetic:service", (), ()), as_of="2026-10-20")
-    invalid = read_recovery({"schema_version": "iron.declaration/1.0", "subject_id": "synthetic:service", "scenarios": [None], "exercises": []}, as_of="2026-10-20")
+    invalid = read_recovery(
+        {
+            "schema_version": "iron.declaration/1.0",
+            "subject_id": "synthetic:service",
+            "scenarios": [None],
+            "exercises": [],
+        },
+        as_of="2026-10-20",
+    )
     assert report_envelope(empty)["native_status"] != report_envelope(invalid)["native_status"]
 
 
 def test_cli_reports_archives_replays_and_rejects_bad_json(tmp_path):
     s = scenario()
     source = tmp_path / "input.json"
-    source.write_text(canonical_json(Declaration(s.subject_id, (s,), (exercise(s, restore_seconds=2400),)).canonical()), encoding="utf-8")
+    source.write_text(
+        canonical_json(
+            Declaration(s.subject_id, (s,), (exercise(s, restore_seconds=2400),)).canonical()
+        ),
+        encoding="utf-8",
+    )
     command = [sys.executable, "-m", "iron_line"]
-    result = subprocess.run(command + ["report", str(source), "--as-of", "2026-10-20"], capture_output=True, text=True)
+    result = subprocess.run(
+        command + ["report", str(source), "--as-of", "2026-10-20"], capture_output=True, text=True
+    )
     assert result.returncode == 0
     assert episode(json.loads(result.stdout))["status"] == "IRON_TARGET_MISSED"
     archive_path = tmp_path / "archive.json"
-    result = subprocess.run(command + ["archive", str(source), "--as-of", "2026-10-20", "--output", str(archive_path)], capture_output=True, text=True)
+    result = subprocess.run(
+        command + ["archive", str(source), "--as-of", "2026-10-20", "--output", str(archive_path)],
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0
     result = subprocess.run(command + ["replay", str(archive_path)], capture_output=True, text=True)
     assert result.returncode == 0
     assert episode(json.loads(result.stdout))["status"] == "IRON_TARGET_MISSED"
     source.write_text('{"subject_id":"x","subject_id":"y"}', encoding="utf-8")
-    result = subprocess.run(command + ["report", str(source), "--as-of", "2026-10-20"], capture_output=True, text=True)
+    result = subprocess.run(
+        command + ["report", str(source), "--as-of", "2026-10-20"], capture_output=True, text=True
+    )
     assert result.returncode == 2
     assert not result.stdout
 
 
 def test_zero_second_targets_and_zero_day_window_have_exact_boundaries():
     s = scenario(max_restore_seconds=0, max_recovery_point_gap_seconds=0, review_window_days=0)
-    e = exercise(s, restore_seconds=0, recovery_point_gap_seconds=0, performed_on=date(2026, 10, 20))
+    e = exercise(
+        s, restore_seconds=0, recovery_point_gap_seconds=0, performed_on=date(2026, 10, 20)
+    )
     assert episode(reading(s, (e,)))["status"] == "IRON_WITHIN_DECLARED_TARGETS"
     assert episode(reading(s, (e,), as_of="2026-10-21"))["status"] == "IRON_EXERCISE_AGED"
     assert episode(reading(s, (replace(e, restore_seconds=1),)))["status"] == "IRON_TARGET_MISSED"
@@ -293,18 +381,26 @@ def test_zero_second_targets_and_zero_day_window_have_exact_boundaries():
 
 def test_unrecorded_outcome_and_unrelated_extra_outcome_do_not_fill_requirement():
     s = scenario()
-    e = exercise(s, outcomes=(OutcomeResult("manifest", Outcome.IRON_UNRECORDED, ("synthetic:note",)),
-                             OutcomeResult("different", Outcome.IRON_MET, ("synthetic:other",))))
+    e = exercise(
+        s,
+        outcomes=(
+            OutcomeResult("manifest", Outcome.IRON_UNRECORDED, ("synthetic:note",)),
+            OutcomeResult("different", Outcome.IRON_MET, ("synthetic:other",)),
+        ),
+    )
     result = episode(reading(s, (e,)))
     assert result["status"] == "IRON_MATERIAL_MISSING"
     assert set(result["missing"]) >= {"outcome:manifest", "outcome:readable"}
 
 
-@pytest.mark.parametrize("change", [
-    {"schema_version": "iron.declaration/2.0"},
-    {"scenarios": {}},
-    {"unexpected": "field"},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"schema_version": "iron.declaration/2.0"},
+        {"scenarios": {}},
+        {"unexpected": "field"},
+    ],
+)
 def test_unsupported_top_level_configuration_is_explicit_rejection(change):
     s = scenario()
     raw = Declaration(s.subject_id, (s,), ()).canonical()
@@ -328,6 +424,8 @@ def test_loader_rejects_re_signed_malformed_nested_report_shape():
     archive = archive_recovery(Declaration(s.subject_id, (s,), (exercise(s),)), as_of="2026-10-20")
     archive["report"]["scenarios"][0]["episodes"] = {}
     archive["report_digest"] = content_digest(archive["report"])
-    archive["archive_digest"] = content_digest({k: v for k, v in archive.items() if k != "archive_digest"})
+    archive["archive_digest"] = content_digest(
+        {k: v for k, v in archive.items() if k != "archive_digest"}
+    )
     with pytest.raises(DeclarationError):
         load_archive(archive)

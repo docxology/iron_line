@@ -19,7 +19,7 @@ For real data, declare a bounded disruption and acceptable restored condition, c
 
 The typed API is documented in [docs/api.md](docs/api.md). Input and archive formats are described in [docs/schema.md](docs/schema.md) and [docs/archive.md](docs/archive.md). Generating figures is optional and uses a real external renderer, not a runtime package dependency.
 
-Unexecuted verification recipes:
+Native verification recipes:
 
 ```sh
 .venv/bin/python -m pytest
@@ -29,4 +29,4 @@ Unexecuted verification recipes:
 .venv/bin/python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --png
 ```
 
-These commands are instructions, not receipts. No lockfile, rendered output, test result, or publication evidence is bundled by this source-authoring step.
+These commands are reproducible instructions, not receipts. The genuine `uv.lock` resolves the optional development tools; `uv sync --locked --extra dev` installs them without runtime dependencies. Synthetic report/archive/replay/envelope outputs and real librsvg figures live under the ignored `output/` directory. Qualification receipts are private; neither generated examples nor local gates establish observed recovery, hosted CI, rendered manuscripts, or publication.

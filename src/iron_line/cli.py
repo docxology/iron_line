@@ -1,16 +1,26 @@
 """Thin strict-JSON CLI; findings are data, not exit-code certification."""
+
 import argparse
 from pathlib import Path
 import sys
 
 from . import (
-    DeclarationError, __version__, archive_recovery, canonical_json,
-    read_recovery, replay_archive, report_envelope, strict_loads,
+    DeclarationError,
+    __version__,
+    archive_recovery,
+    canonical_json,
+    read_recovery,
+    replay_archive,
+    report_envelope,
+    strict_loads,
 )
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="iron-line", description="Compare every recorded recovery episode to its exact scenario.")
+    parser = argparse.ArgumentParser(
+        prog="iron-line",
+        description="Compare every recorded recovery episode to its exact scenario.",
+    )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("report", "archive", "envelope", "replay"):
@@ -18,7 +28,9 @@ def main(argv=None):
         command.add_argument("input", type=Path)
         command.add_argument("--output", type=Path)
         if name != "replay":
-            command.add_argument("--as-of", required=True, help="Exact YYYY-MM-DD; no implicit today")
+            command.add_argument(
+                "--as-of", required=True, help="Exact YYYY-MM-DD; no implicit today"
+            )
         if name == "envelope":
             command.add_argument("--source-snapshot-ref", action="append", default=[])
     args = parser.parse_args(argv)

@@ -24,6 +24,6 @@ render:
     epub: true
 metadata:
   license: "CC-BY-4.0 (prose); Apache-2.0 (code)"
-  status: "Authored source; no publication or verified execution claimed"
+  status: "Private native instrument; synthetic examples; publication not implied"
   geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
   language: "en-US"

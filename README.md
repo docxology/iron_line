@@ -6,7 +6,7 @@
 
 Iron compares each recorded exercise with a bounded, content-identified scenario: subject, disruption, acceptable restored condition, procedure, environment, targets, required outcomes, and review window. Every episode stays separate. A later favorable run does not erase an earlier miss. There is no READY/RESILIENT aggregate, best-run selection, or cross-episode metric merging.
 
-This is a complete standard-library Python package, not an assertion that any exercise occurred or that these authored sources have passed verification or been released. No PyPI, DOI, or Zenodo publication is claimed or authorized here.
+This standard-library Python package compares supplied records; it does not establish that any exercise occurred. Local qualification and generated synthetic artifacts are distinct from hosted CI, publication, and a GitHub Release. No PyPI, DOI, or Zenodo publication is claimed or authorized here.
 
 ## Standalone use
 
@@ -22,7 +22,7 @@ iron-line envelope data/examples/recovery.json --as-of 2026-10-20 --output iron-
 
 The same interface is available as `python -m iron_line`. Dates are mandatory, exact calendar dates; there is no implicit today. Exit 0 means a report was emitted, including negative/unavailable findings, not recovery success. Exit 2 means input/configuration/I/O rejection. See [standalone recipes](STANDALONE.md).
 
-The teaching declaration has a slow episode (2400 seconds versus 1800) and a later episode (1200 versus 1800); each has a recorded 600-second recovery-point gap versus 900. At the declared review date the expected episode statuses are respectively `IRON_TARGET_MISSED` and `IRON_WITHIN_DECLARED_TARGETS`. These are hand-derived specification expectations, not executed results or observed drills. Procedure/environment hashes are explicitly caller-declared synthetic full SHA-256 identities; they do not authenticate a real runbook or environment. The scenario hash binds its complete canonical content.
+The synthetic teaching declaration has a slow episode (2400 seconds versus 1800) and a later episode (1200 versus 1800); each has a recorded 600-second recovery-point gap versus 900. Native CLI execution at the declared review date retains both statuses, respectively `IRON_TARGET_MISSED` and `IRON_WITHIN_DECLARED_TARGETS`; archive replay reproduces the complete report. These are computed synthetic examples, not observed drills. Procedure/environment hashes are explicitly caller-declared synthetic full SHA-256 identities; they do not authenticate a real runbook or environment. The scenario hash binds its complete canonical content.
 
 ## Semantics and boundaries
 
@@ -42,6 +42,6 @@ A complete typed Silver recovery-rehearsal attachment or Blue verification attac
 - [Manuscript](docs/manuscript/01-introduction.md), [rendering and publication](docs/publication.md)
 - [Changelog](CHANGELOG.md), [citation](CITATION.cff)
 
-Native SVGs are deterministic projections of the complete report. PNGs require real librsvg rendering with source/output/renderer/environment provenance. Nothing substitutes fabricated PNGs or receipts. Build/test/render recipes are provided but not claimed exercised. The repository is private; disclosure of source, reports, or references requires a separate review. Main/Witness may name the instrument without receiving private source provenance.
+Native SVGs are deterministic projections of the complete report. PNGs use real librsvg rendering with source/output/renderer/environment provenance. Generated examples and plates are under `output/`; reproduce them using [native recipes](docs/publication.md). Local execution receipts remain private and separate from source and hosted CI. The repository is private; disclosure of source, reports, or references requires a separate review. Main/Witness may name the instrument without receiving private source provenance.
 
 Daniel Ari Friedman · ORCID [0000-0001-6232-9096](https://orcid.org/0000-0001-6232-9096) · Active Inference Institute · daniel@activeinference.institute. Code Apache-2.0; prose CC-BY-4.0.

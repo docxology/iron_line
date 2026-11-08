@@ -39,7 +39,7 @@ iron-line replay iron-archive.json
 iron-line envelope data/examples/recovery.json --as-of 2026-10-20 --output iron-envelope.json
 ```
 
-These are unexecuted instructions, not gate receipts. The parent owns actual dependency resolution/locking and final gates after source integration. No `uv.lock`, generated report/archive/envelope, PNG, provenance sidecar or rendered manuscript is fabricated by source authoring.
+The genuine `uv.lock` records development dependency resolution; `uv sync --locked --extra dev` reproduces that environment. Native generation retains the synthetic report, archive, replayed report and envelope under `output/`, with real SVG/PNG assets and raster provenance under `output/figures/`. Private source-bound qualification receipts distinguish actual local execution from these reusable recipes. Neither local qualification nor a source CI definition proves hosted CI, rendered manuscripts, or publication.
 
 ## Private custody and release
 

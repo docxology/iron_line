@@ -21,11 +21,13 @@ The local literal has exactly the established ten fields:
 3. `subject_id`: native subject
 4. `review_date`: explicit native review date
 5. `registry_version`: native `0.1.0`
-6. `registry_digest`: exact native requirement registry identity
+6. `registry_digest`: native requirement registry SHA-256 as bare 64-character lowercase hexadecimal
 7. `native_status`: `read_state`, full `scenarios` vector, `unassigned_exercises`, and complete `intake`
-8. `report_ref`: SHA-256 of the **complete** canonical report
+8. `report_ref`: SHA-256 of the **complete** canonical report as bare 64-character lowercase hexadecimal
 9. `source_snapshot_refs`: caller-declared unique text references; empty is allowed
 10. `scope_and_nonclaims`: intact native limitations
+
+These two common-envelope digests omit the native `sha256:` prefix. Native scenario, report, and archive identities retain their tagged form.
 
 Export replays the report's retained raw input and rejects incomplete, altered, or cross-instrument reports. It does not accept an identity override. All episodes and their negative findings travel, not a scalar success score. Source refs imply no authenticity. Empty refs allow a separately disclosure-reviewed synthetic export, not unreviewed publication of private data.
 

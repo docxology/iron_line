@@ -10,7 +10,7 @@ The root exports `__version__`, `IRON_REQUIREMENTS`, `registry_digest(registry=I
 - `Declaration(subject_id, scenarios, exercises)`.
 - `Requirement(requirement_id, rule)` identifies actual comparison/retention policy, not coverage labels.
 
-Typed collection fields are tuples. Text is nonempty UTF-8-safe text; digests are `sha256:` plus 64 lowercase hexadecimal digits. `Scenario.digest` hashes the complete `Scenario.canonical()` mapping. Each record's `canonical()` is strict JSON data. Constructors reject invalid typed values with `DeclarationError`; booleans, floats, strings, and negative numbers are not durations/windows/targets. Optional metrics/targets use `None`, not an omitted field. Missing source evidence is represented by an empty reference tuple. Required outcome IDs are nonempty and unique; recorded IDs must be unique within the episode.
+Typed collection fields are tuples. Text is nonempty UTF-8-safe text; native content identities are `sha256:` plus 64 lowercase hexadecimal digits. `Scenario.digest` hashes the complete `Scenario.canonical()` mapping. Each record's `canonical()` is strict JSON data. Constructors reject invalid typed values with `DeclarationError`; booleans, floats, strings, and negative numbers are not durations/windows/targets. Optional metrics/targets use `None`, not an omitted field. Missing source evidence is represented by an empty reference tuple. Required outcome IDs are nonempty and unique; recorded IDs must be unique within the episode.
 
 `scenario_from_data(mapping)` and `exercise_from_data(mapping)` parse exact JSON record shapes, including date conversion and typed outcome enums. They reject malformed records directly. The evaluator instead captures these row errors in a lossless intake transcript.
 
@@ -35,6 +35,8 @@ Applicable episode precedence is miss, missing material, aged, within declared t
 
 `archive_recovery(declaration, *, as_of)` produces a lossless supported-input archive. `load_archive(value)` validates the producing policy, shapes and content identities; it does not silently assert calculation correctness. `replay_archive(value)` explicitly recomputes and compares the entire archive/report/intake. `effective_policy()` exposes the exact evaluator/schema/registry/canonicalization policy.
 
-`report_envelope(report, *, source_snapshot_refs=())` validates a complete native report by reconstructing its original input from intake and reproducing it, then binds the full report content identity and all scenario/episode/intake surfaces. It never accepts a caller-supplied instrument identity or a favorable projection. See [archive.md](archive.md).
+`report_envelope(report, *, source_snapshot_refs=())` validates a complete native report by reconstructing its original input from intake and reproducing it, then binds the full report content identity and all scenario/episode/intake surfaces. Its common-envelope `registry_digest` and `report_ref` use bare 64-character lowercase hexadecimal SHA-256, without the native `sha256:` prefix. This transport projection does not change native scenario, report, or archive identities. It never accepts a caller-supplied instrument identity or a favorable projection. See [archive.md](archive.md).
 
 `NONCLAIMS` travels in every report and envelope. `DeclarationError` separates rejected configuration/unsupported encoding from retained native unavailable row findings. No native function fetches a reference, grants permission, or authenticates a measurement.
+
+Native figure export rejects XML 1.0-ineligible text with `ValueError` before writing SVGs or a successful registry. The native JSON/report domain remains unchanged; figure export does not silently rewrite declared identities.
