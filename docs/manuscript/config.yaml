@@ -3,6 +3,7 @@ paper:
   subtitle: "A bounded native comparison instrument; synthetic examples are not observed exercises"
   cover:
     image: "../../output/figures/iron-line-cover.png"
+    alt: "Iron Line symbolic cover with a gray six-spoke marker: bounded disruption and retained contrary episodes; no recovery, resilience, uptime, consent, or permission certification."
   version: "0.1.0"
   date: "2026-11-08"
 authors:
