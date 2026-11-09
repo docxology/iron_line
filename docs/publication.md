@@ -8,11 +8,11 @@ After installing this package, run from the repository root:
 python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --output-dir output/figures --png
 ```
 
-This invokes the single native evaluator, writes its complete report as `iron-figure-report.json`, and builds deterministic `iron-line-cover.svg` and `iron-episode-comparisons.svg`. The cover is explicitly symbolic, not a measured result. Episode text displays the entire supplied scenario/episode vector, not a favorable selected example. Figure registry schema `2.0` records labels, title, caption, alt text, content hashes, report reference and native registry identity, with a coherent cover binding. Plate basenames start `iron-` to avoid collisions in an omnibus.
+This invokes the single native evaluator, writes its complete report as `iron-figure-report.json`, and builds deterministic `iron-line-cover.svg` and `iron-episode-comparisons.svg`. The cover is explicitly symbolic, not a measured result. Episode text displays the entire supplied scenario/episode vector, not a favorable selected example. Generic captions do not classify caller data as synthetic or observed; the bundled teaching declaration is separately identified as synthetic. Scenario/exercise IDs use reversible quoted JSON strings, with all whitespace escaped and literal backslashes distinguished. Visual soft wrapping does not change the native IDs; registry alt text retains their unwrapped display strings. XML-forbidden raw displayed text is rejected before escaping or wrapping, including vertical tab and form feed. Figure registry schema `2.0` records labels, title, caption, alt text, content hashes, report reference and native registry identity, with a coherent cover binding. Plate basenames start `iron-` to avoid collisions in an omnibus.
 
 PNG production requires actual `rsvg-convert` from librsvg. Install with `brew install librsvg` on macOS or `apt-get install librsvg2-bin` on Debian/Ubuntu, or set `IRON_LINE_RSVG_CONVERT` to the intended executable. `--png` renders every plate; missing/failed rendering is an error, not a fabricated image. Each sidecar records renderer executable/version/hash, platform/Python, locale/fontconfig environment, available font inventory hash, builder/core hashes, report/registry identities, and SVG/PNG hashes. A font inventory hash is not bundled fonts; matching renderer, libraries, fonts and environment remain the reproduction boundary.
 
-The programmatic API is `iron_line.figures.build_all(output_dir, declaration=..., as_of=...)`, `build_png(output_dir, figure_id)`, and `build_cover_png(output_dir)`. Build SVGs first. Registering an altered SVG fails at rasterization. The returned registry describes the emitted files, not a drill or authenticated observation.
+The programmatic API is `iron_line.figures.build_all(output_dir, declaration=..., as_of=...)`, `build_png(output_dir, figure_id)`, and `build_cover_png(output_dir)`. Build SVGs first. Before resolving or invoking the renderer, rasterization reproduces the retained complete report under the current native contract, derives the complete deterministic registry and every SVG from it, and rejects any discrepancy. Top-level and per-entry report identities, native registry identity, review date, cover binding, captions, alt text, and source bytes must all correspond; updating an SVG hash alone cannot admit a different source. The same pure figure projection serves generation and validation; it is not another evaluator. Mixed SVG/PNG registries and repeated rasterization are supported: registered raster filename, format, byte count and sidecar path must match the builder's output shape, with byte count checked against the retained PNG. This check does not authenticate an earlier renderer receipt or its environment; each new render records its own actual provenance. Old figures produced by a different package/registry/projection must be regenerated from their retained declaration with the intended producer, not relabeled. The returned registry describes emitted files, not a drill or authenticated observation.
 
 ## Manuscript
 
@@ -42,6 +42,16 @@ iron-line envelope data/examples/recovery.json --as-of 2026-10-20 --output iron-
 The genuine `uv.lock` records development dependency resolution; `uv sync --locked --extra dev` reproduces that environment. Native generation retains the synthetic report, archive, replayed report and envelope under `output/`, with real SVG/PNG assets and raster provenance under `output/figures/`. Private source-bound qualification receipts distinguish actual local execution from these reusable recipes. Neither local qualification nor a source CI definition proves hosted CI, rendered manuscripts, or publication.
 
 ## Private custody and release
+
+PRIVATE source edition **0.2.0**, dated November 9, 2026. Cite inspected source
+by authorized access at <https://github.com/docxology/iron_line> with its
+version and exact revision. Source, GitHub Release, native qualification,
+rendered manuscript, and any deposit require separate evidence.
+The completed **0.1.0** private GitHub Release had no new DOI/deposit.
+Its actual local qualification passed; hosted native/figure jobs did not start
+because of Actions budget. These prior facts do not qualify this source
+edition or establish hosted success. Source ZIP, standalone rendered manuscript,
+and any PRIVATE omnibus remain separate objects with separate evidence.
 
 Iron is private. Parent-owned real Git custody/source capture, final disclosure review, canonical source pins, admission, tags and GitHub Release creation must use the approved governed workflow. Preserve every existing historical source/tag/edition. Do not disclose private source revisions, paths, receipts, reports or restricted records in public Main/Witness. Only separately approved synthetic envelope exports may enter public contexts.
 

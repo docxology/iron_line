@@ -4,8 +4,8 @@ paper:
   cover:
     image: "../../output/figures/iron-line-cover.png"
     alt: "Iron Line symbolic cover with a gray six-spoke marker: bounded disruption and retained contrary episodes; no recovery, resilience, uptime, consent, or permission certification."
-  version: "0.1.0"
-  date: "2026-11-08"
+  version: "0.2.0"
+  date: "2026-11-09"
 authors:
   - name: "Daniel Ari Friedman"
     orcid: "0000-0001-6232-9096"
@@ -25,6 +25,6 @@ render:
     epub: true
 metadata:
   license: "CC-BY-4.0 (prose); Apache-2.0 (code)"
-  status: "Private native instrument; synthetic examples; publication not implied"
+  status: "PRIVATE source edition; synthetic examples. Native qualification, rendered artifacts, and GitHub Release require separate receipts. The 0.1.0 private release had no DOI deposit; no new deposit or disclosure authority."
   geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
   language: "en-US"

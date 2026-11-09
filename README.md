@@ -1,16 +1,16 @@
 # The Iron Line
 
-**0.1.0 · authored November 8, 2026 · private native instrument**
+**0.2.0 · November 9, 2026 · private native instrument**
 
 > What recovery is documented for this named disruption, and which declared targets are supported or missed by its recorded exercise?
 
 Iron compares each recorded exercise with a bounded, content-identified scenario: subject, disruption, acceptable restored condition, procedure, environment, targets, required outcomes, and review window. Every episode stays separate. A later favorable run does not erase an earlier miss. There is no READY/RESILIENT aggregate, best-run selection, or cross-episode metric merging.
 
-This standard-library Python package compares supplied records; it does not establish that any exercise occurred. Local qualification and generated synthetic artifacts are distinct from hosted CI, publication, and a GitHub Release. No PyPI, DOI, or Zenodo publication is claimed or authorized here.
+This standard-library package compares supplied records; it does not establish that an exercise occurred. Version 0.1.0 has a completed private [GitHub source release](https://github.com/docxology/iron_line/releases/tag/v0.1.0) and local qualification; its hosted native/figure jobs did not start because of the Actions budget. Current-version qualification and rendered artifacts are separate. No PyPI, DOI, or Zenodo publication is claimed or authorized here.
 
 ## Standalone use
 
-Python 3.10–3.15; no runtime dependencies or sibling imports.
+Declared Python floor: 3.10; the CI matrix targets 3.10–3.15. No runtime dependencies or sibling imports.
 
 ```sh
 python -m pip install .

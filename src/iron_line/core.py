@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 SCHEMA = "iron.declaration/1.0"
 REPORT_SCHEMA = "iron.report/1.0"
 EVALUATOR = "iron.recorded-target-comparison/1.0"
@@ -69,7 +69,7 @@ IRON_REQUIREMENTS = (
     ),
     Requirement(
         "IRON_OUTCOMES",
-        "Every required outcome must be recorded met with a source reference; any recorded failure is contrary evidence.",
+        "Every required outcome must be recorded met with a source reference; a recorded required failure is a miss; additional outcomes remain visible.",
     ),
     Requirement(
         "IRON_PRECEDENCE",
@@ -892,7 +892,7 @@ def replay_archive(value):
 
 
 def report_envelope(report, *, source_snapshot_refs=()):
-    """Export only a complete report reproduced under this native contract."""
+    """Export a detached complete report reproduced under this native contract."""
     if type(report) is not dict:
         raise DeclarationError("report must be a complete native report")
     # The report contains every original row in intake, enabling exact validation.
@@ -917,17 +917,17 @@ def report_envelope(report, *, source_snapshot_refs=()):
     return {
         "schema_version": "line.report-envelope/1.0",
         "line_id": "iron_line",
-        "subject_id": report["subject_id"],
-        "review_date": report["review_date"],
-        "registry_version": report["registry_version"],
-        "registry_digest": report["registry_digest"].removeprefix("sha256:"),
+        "subject_id": expected["subject_id"],
+        "review_date": expected["review_date"],
+        "registry_version": expected["registry_version"],
+        "registry_digest": expected["registry_digest"].removeprefix("sha256:"),
         "native_status": {
-            "read_state": report["read_state"],
-            "scenarios": report["scenarios"],
-            "unassigned_exercises": report["unassigned_exercises"],
-            "intake": report["intake"],
+            "read_state": expected["read_state"],
+            "scenarios": expected["scenarios"],
+            "unassigned_exercises": expected["unassigned_exercises"],
+            "intake": expected["intake"],
         },
-        "report_ref": content_digest(report).removeprefix("sha256:"),
+        "report_ref": content_digest(expected).removeprefix("sha256:"),
         "source_snapshot_refs": list(refs),
-        "scope_and_nonclaims": report["scope_and_nonclaims"],
+        "scope_and_nonclaims": expected["scope_and_nonclaims"],
     }
