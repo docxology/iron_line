@@ -33,4 +33,9 @@ These two common-envelope digests omit the native `sha256:` prefix. Native scena
 
 Export replays the report's retained raw input and rejects incomplete, altered, or cross-instrument reports. It projects the already reproduced detached report, including nested outcomes, comparisons, raw intake, unassigned exercises, and nonclaims; no mutable report branch is shared with the caller. Later caller edits do not change the exported content or its reference, and envelope edits do not change the original report. The returned envelope is still mutable JSON: callers must preserve its correspondence after export. It does not accept an identity override. All episodes and their negative findings travel, not a scalar success score. Source refs imply no authenticity. Empty refs allow a separately disclosure-reviewed synthetic export, not unreviewed publication of private data.
 
-Main reads the native declaration/binding vocabulary, not recovery outcomes. Witness can store the envelope and authored relations without interpreting its native status. Neither subsystem turns this reading into permission or offsets Red/Violet restrictions. Private repository/source/receipt provenance must remain private; only explicitly reviewed synthetic exports may leave this boundary.
+Main reads the native declaration/binding vocabulary, not recovery outcomes.
+Witness can store envelopes within its independently declared bounded JSON
+domain; its integer-size budget may refuse a native-valid large metric.
+Neither subsystem turns this reading into permission or offsets Red/Violet
+restrictions. Private repository/source/receipt provenance must remain private;
+only explicitly reviewed synthetic exports may leave this boundary.

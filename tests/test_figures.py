@@ -214,3 +214,30 @@ def test_rasterization_without_renderer_fails_honestly(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="no PNG is fabricated"):
         build_png(tmp_path, "iron-line-cover")
     assert not (tmp_path / "iron-line-cover.png").exists()
+
+
+def test_large_metric_tokens_remain_complete_in_svg_and_accessible_text(tmp_path):
+    target = 10**5000
+    selected = scenario(max_restore_seconds=target)
+    declaration = Declaration(
+        selected.subject_id,
+        (selected,),
+        (exercise(selected, restore_seconds=target + 1),),
+    )
+    manifest = build_all(tmp_path, declaration=declaration, as_of="2026-10-20")
+    entry = next(
+        row for row in manifest["figures"]
+        if row["figure_id"] == "iron-episode-comparisons"
+    )
+    token = "1" + "0" * 4999 + "1"
+    document = ElementTree.fromstring((tmp_path / entry["filename"]).read_bytes())
+    visible = "".join(
+        element.text or ""
+        for element in document.iter("{http://www.w3.org/2000/svg}text")
+    )
+    assert "measured " + token + " s" in visible
+    assert "measured " + token + " s" in entry["alt_text"]
+    assert "over-limit delta 1 s" in visible
+    height = float(document.get("height"))
+    for element in document.iter("{http://www.w3.org/2000/svg}text"):
+        assert float(element.get("y")) + float(element.get("font-size")) <= height

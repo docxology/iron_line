@@ -34,6 +34,10 @@ Only failures of required outcomes create outcome misses. Additional recorded ou
 ## Serialization and custody
 
 `strict_loads(text)` rejects duplicate fields, floats/nonfinite values, and invalid Unicode. `canonical_json(value)` returns sorted-key compact JSON with unchanged array order and no ASCII escaping. `content_digest(value)` is SHA-256 of its UTF-8 bytes. This is the declared native canonicalization, not an RFC 8785 claim and not a signature.
+Integer tokens remain exact beyond the host interpreter's decimal-string digit
+ceiling. Encoding, decoding, archive custody and displayed metrics use local
+bounded-size decimal chunks; they do not change the process-wide security
+setting, coerce integers to strings, or change existing supported canonical bytes.
 
 `archive_recovery(declaration, *, as_of)` produces a lossless supported-input archive. `load_archive(value)` validates the producing policy, shapes and content identities; it does not silently assert calculation correctness. `replay_archive(value)` explicitly recomputes and compares the entire archive/report/intake. `effective_policy()` exposes the exact evaluator/schema/registry/canonicalization policy.
 

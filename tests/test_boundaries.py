@@ -3,6 +3,7 @@
 from copy import deepcopy
 from dataclasses import replace
 from datetime import date
+import sys
 
 import pytest
 
@@ -12,6 +13,7 @@ from iron_line import (
     OutcomeResult,
     archive_recovery,
     content_digest,
+    canonical_json,
     exercise_from_data,
     load_archive,
     read_recovery,
@@ -155,3 +157,41 @@ def test_archive_intake_requires_exact_correspondence():
     altered["intake"] = None
     with pytest.raises(DeclarationError, match="intake/report shape"):
         load_archive(altered)
+
+
+@pytest.mark.parametrize("negative", [False, True])
+def test_integer_tokens_beyond_the_host_digit_limit_remain_exact(negative):
+    limit = getattr(sys, "get_int_max_str_digits", lambda: None)()
+    magnitude = 10**5000
+    value = -magnitude if negative else magnitude
+    token = ("-" if negative else "") + "1" + "0" * 5000
+    assert canonical_json({"value": value}) == '{"value":' + token + "}"
+    assert strict_loads(token) == value
+    assert strict_loads(canonical_json([value, None, True])) == [value, None, True]
+    assert getattr(sys, "get_int_max_str_digits", lambda: None)() == limit
+
+
+def test_large_target_comparisons_survive_complete_archive_replay():
+    target = 10**5000
+    selected = scenario(max_restore_seconds=target)
+    declaration = Declaration(
+        selected.subject_id,
+        (selected,),
+        (
+            exercise(selected, exercise_id="miss", restore_seconds=target + 1),
+            exercise(selected, exercise_id="margin", restore_seconds=target - 1),
+        ),
+    )
+    archive = archive_recovery(declaration, as_of="2026-10-20")
+    restored = load_archive(strict_loads(canonical_json(archive)))
+    report = replay_archive(restored)
+    episodes = report["scenarios"][0]["episodes"]
+    assert [row["status"] for row in episodes] == [
+        "IRON_TARGET_MISSED",
+        "IRON_WITHIN_DECLARED_TARGETS",
+    ]
+    assert [
+        row["comparisons"]["restore"]["over_limit_seconds"] for row in episodes
+    ] == [1, -1]
+    assert report["intake"][0]["raw"]["max_restore_seconds"] == target
+    assert report_envelope(report)["report_ref"] == content_digest(report)[7:]

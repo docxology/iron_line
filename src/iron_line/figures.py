@@ -91,6 +91,10 @@ def _lines(text):
     ) or [""]
 
 
+def _metric_text(value):
+    return "None" if value is None else canonical_json(value)
+
+
 def _figure_projection(report):
     """Pure deterministic plate/registry projection of a complete native report."""
     lines = [
@@ -106,7 +110,9 @@ def _figure_projection(report):
             for metric in ("restore", "recovery_point_gap"):
                 comparison = episode["comparisons"][metric]
                 lines.append(
-                    f"  {metric}: measured {comparison['measured_seconds']} s; limit {comparison['limit_seconds']} s; over-limit delta {comparison['over_limit_seconds']} s"
+                    f"  {metric}: measured {_metric_text(comparison['measured_seconds'])} s; "
+                    f"limit {_metric_text(comparison['limit_seconds'])} s; "
+                    f"over-limit delta {_metric_text(comparison['over_limit_seconds'])} s"
                 )
             lines.append("  flags: " + (", ".join(episode["flags"]) or "none"))
     lines.append(

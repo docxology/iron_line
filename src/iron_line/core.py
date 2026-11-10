@@ -161,13 +161,51 @@ def _json_value(value):
     raise DeclarationError("unsupported JSON value (floats are not supported)")
 
 
+def _integer_text(value):
+    """Exact local decimal formatting, independent of the host digit ceiling."""
+    negative = value < 0
+    magnitude = -value if negative else value
+    if magnitude < 1_000_000_000:
+        return str(value)
+    chunks = []
+    while magnitude:
+        magnitude, chunk = divmod(magnitude, 1_000_000_000)
+        chunks.append(chunk)
+    leading = str(chunks.pop())
+    return ("-" if negative else "") + leading + "".join(
+        f"{chunk:09d}" for chunk in reversed(chunks)
+    )
+
+
+def _parse_integer(token):
+    """Decode JSON integer tokens through bounded-size decimal chunks."""
+    negative = token.startswith("-")
+    start = 1 if negative else 0
+    value = 0
+    for offset in range(start, len(token), 9):
+        chunk = token[offset : offset + 9]
+        value = value * 10 ** len(chunk) + int(chunk)
+    return -value if negative else value
+
+
+def _json_text(value):
+    if type(value) is int:
+        return _integer_text(value)
+    if type(value) is list:
+        return "[" + ",".join(_json_text(item) for item in value) + "]"
+    if type(value) is dict:
+        return "{" + ",".join(
+            json.dumps(key, ensure_ascii=False) + ":" + _json_text(value[key])
+            for key in sorted(value)
+        ) + "}"
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
 def canonical_json(value):
     """Canonical UTF-8-safe JSON: sorted keys, no whitespace or float coercion."""
     try:
         _json_value(value)
-        return json.dumps(
-            value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
-        )
+        return _json_text(value)
     except (ValueError, RecursionError) as exc:
         raise DeclarationError(str(exc)) from exc
 
@@ -192,7 +230,9 @@ def strict_loads(text):
         raise DeclarationError(f"nonfinite JSON number: {value}")
 
     try:
-        result = json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+        result = json.loads(
+            text, object_pairs_hook=pairs, parse_constant=constant, parse_int=_parse_integer
+        )
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise DeclarationError(str(exc)) from exc
     try:

@@ -2,6 +2,10 @@
 
 ## 0.2.0 · 2026-11-09
 
+- Preserve exact numeric JSON tokens, complete archive replay and figure metric
+  text beyond the host integer-string digit ceiling using local decimal chunks.
+  Keep the process-wide limit, ordinary canonical bytes, native schema shapes
+  and separate consumer-domain budgets unchanged.
 - Build every envelope projection field from the validated detached report,
   including nested native status, raw intake, unassigned exercises, and nonclaims;
   later consumer mutations cannot alter the source report or vice versa.
