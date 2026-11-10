@@ -172,8 +172,8 @@ def _integer_text(value):
         magnitude, chunk = divmod(magnitude, 1_000_000_000)
         chunks.append(chunk)
     leading = str(chunks.pop())
-    return ("-" if negative else "") + leading + "".join(
-        f"{chunk:09d}" for chunk in reversed(chunks)
+    return (
+        ("-" if negative else "") + leading + "".join(f"{chunk:09d}" for chunk in reversed(chunks))
     )
 
 
@@ -194,10 +194,14 @@ def _json_text(value):
     if type(value) is list:
         return "[" + ",".join(_json_text(item) for item in value) + "]"
     if type(value) is dict:
-        return "{" + ",".join(
-            json.dumps(key, ensure_ascii=False) + ":" + _json_text(value[key])
-            for key in sorted(value)
-        ) + "}"
+        return (
+            "{"
+            + ",".join(
+                json.dumps(key, ensure_ascii=False) + ":" + _json_text(value[key])
+                for key in sorted(value)
+            )
+            + "}"
+        )
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 

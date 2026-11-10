@@ -226,14 +226,12 @@ def test_large_metric_tokens_remain_complete_in_svg_and_accessible_text(tmp_path
     )
     manifest = build_all(tmp_path, declaration=declaration, as_of="2026-10-20")
     entry = next(
-        row for row in manifest["figures"]
-        if row["figure_id"] == "iron-episode-comparisons"
+        row for row in manifest["figures"] if row["figure_id"] == "iron-episode-comparisons"
     )
     token = "1" + "0" * 4999 + "1"
     document = ElementTree.fromstring((tmp_path / entry["filename"]).read_bytes())
     visible = "".join(
-        element.text or ""
-        for element in document.iter("{http://www.w3.org/2000/svg}text")
+        element.text or "" for element in document.iter("{http://www.w3.org/2000/svg}text")
     )
     assert "measured " + token + " s" in visible
     assert "measured " + token + " s" in entry["alt_text"]

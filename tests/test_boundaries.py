@@ -190,8 +190,6 @@ def test_large_target_comparisons_survive_complete_archive_replay():
         "IRON_TARGET_MISSED",
         "IRON_WITHIN_DECLARED_TARGETS",
     ]
-    assert [
-        row["comparisons"]["restore"]["over_limit_seconds"] for row in episodes
-    ] == [1, -1]
+    assert [row["comparisons"]["restore"]["over_limit_seconds"] for row in episodes] == [1, -1]
     assert report["intake"][0]["raw"]["max_restore_seconds"] == target
     assert report_envelope(report)["report_ref"] == content_digest(report)[7:]
