@@ -6,6 +6,7 @@ import argparse
 import hashlib
 from html import escape
 from itertools import chain
+import json
 import os
 from pathlib import Path
 import platform
@@ -18,6 +19,7 @@ from . import (
     canonical_json,
     content_digest,
     read_recovery,
+    report_envelope,
     registry_digest,
     strict_loads,
 )
@@ -26,18 +28,36 @@ FIGURE_REGISTRY_JSON = "figure_registry.json"
 COVER_ID = "iron-line-cover"
 
 
+def _xml_text(value):
+    """Reject raw XML-forbidden text before any display transformation."""
+    for character in value:
+        point = ord(character)
+        if (
+            point in (0x9, 0xA, 0xD)
+            or 0x20 <= point <= 0xD7FF
+            or 0xE000 <= point <= 0xFFFD
+            or 0x10000 <= point <= 0x10FFFF
+        ):
+            continue
+        raise ValueError("SVG export requires XML 1.0-compatible text")
+
+
+def _display_id(value):
+    if value is None:
+        return "None"
+    _xml_text(value)
+    # JSON quotes/backslash escapes distinguish literal escape sequences.
+    # Escape every remaining whitespace scalar, including ordinary spaces.
+    return "".join(
+        f"\\u{ord(character):04x}" if character.isspace() else character
+        for character in json.dumps(value, ensure_ascii=False)
+    )
+
+
 def _svg(title, description, lines, *, cover=False):
     for value in chain((title, description), lines):
-        for character in value:
-            point = ord(character)
-            if (
-                point in (0x9, 0xA, 0xD)
-                or 0x20 <= point <= 0xD7FF
-                or 0xE000 <= point <= 0xFFFD
-                or 0x10000 <= point <= 0x10FFFF
-            ):
-                continue
-            raise ValueError("SVG export requires XML 1.0-compatible text")
+        _xml_text(value)
+    lines = [part for line in lines for part in _lines(line)]
     height = max(420, 150 + 29 * len(lines))
     body = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="{height}" viewBox="0 0 1200 {height}" role="img" aria-labelledby="title desc">',
@@ -60,37 +80,43 @@ def _svg(title, description, lines, *, cover=False):
 
 
 def _lines(text):
-    return textwrap.wrap(text, width=96, break_long_words=True, break_on_hyphens=False) or [""]
+    _xml_text(text)
+    return textwrap.wrap(
+        text,
+        width=96,
+        break_long_words=True,
+        break_on_hyphens=False,
+        replace_whitespace=False,
+        drop_whitespace=False,
+    ) or [""]
 
 
-def build_all(output_dir, *, declaration, as_of):
-    """Build plates from the complete evaluated report, not independently computed examples."""
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    report = read_recovery(declaration, as_of=as_of)
+def _metric_text(value):
+    return "None" if value is None else canonical_json(value)
+
+
+def _figure_projection(report):
+    """Pure deterministic plate/registry projection of a complete native report."""
     lines = [
         f"Review date: {report['review_date']} | Read state: {report['read_state']}",
         "Every recorded episode remains separate; no scenario success aggregate.",
     ]
     for scenario in report["scenarios"]:
-        lines.extend(_lines(f"Scenario {scenario['scenario_id']}: {scenario['status']}"))
+        lines.append(f"Scenario {_display_id(scenario['scenario_id'])}: {scenario['status']}")
         for episode in scenario["episodes"]:
-            lines.extend(
-                _lines(
-                    f"Episode {episode['exercise_id']}: {episode['status']} | age {episode['age_days']} days"
-                )
+            lines.append(
+                f"Episode {_display_id(episode['exercise_id'])}: {episode['status']} | age {episode['age_days']} days"
             )
-            for metric, comparison in episode["comparisons"].items():
-                lines.extend(
-                    _lines(
-                        f"  {metric}: measured {comparison['measured_seconds']} s; limit {comparison['limit_seconds']} s; over-limit delta {comparison['over_limit_seconds']} s"
-                    )
+            for metric in ("restore", "recovery_point_gap"):
+                comparison = episode["comparisons"][metric]
+                lines.append(
+                    f"  {metric}: measured {_metric_text(comparison['measured_seconds'])} s; "
+                    f"limit {_metric_text(comparison['limit_seconds'])} s; "
+                    f"over-limit delta {_metric_text(comparison['over_limit_seconds'])} s"
                 )
-            lines.extend(_lines("  flags: " + (", ".join(episode["flags"]) or "none")))
-    lines.extend(
-        _lines(
-            f"Retained intake rows: {len(report['intake'])}; unassigned exercises: {len(report['unassigned_exercises'])}."
-        )
+            lines.append("  flags: " + (", ".join(episode["flags"]) or "none"))
+    lines.append(
+        f"Retained intake rows: {len(report['intake'])}; unassigned exercises: {len(report['unassigned_exercises'])}."
     )
     captions = {
         COVER_ID: (
@@ -98,7 +124,7 @@ def build_all(output_dir, *, declaration, as_of):
             "Symbolic cover: bounded recovery documentation, not a measured recovery result.",
             [
                 "Documented recovery and recorded target comparisons",
-                f"Version {__version__} | November 8, 2026",
+                f"Version {__version__} | November 9, 2026",
                 "Daniel Ari Friedman | Active Inference Institute",
                 "SYMBOLIC COVER — NOT A MEASURED OUTCOME",
                 "A disruption is bounded. Every contrary episode stays visible.",
@@ -108,7 +134,7 @@ def build_all(output_dir, *, declaration, as_of):
         ),
         "iron-episode-comparisons": (
             "Recorded recovery episodes",
-            "All scenario and episode statuses and metric comparisons from the native report; synthetic teaching declaration, not observed recovery.",
+            "All scenario and episode statuses and metric comparisons from the caller-supplied native report; observations and declaration provenance are not authenticated.",
             lines,
             False,
         ),
@@ -120,14 +146,13 @@ def build_all(output_dir, *, declaration, as_of):
     entries = []
     for figure_id, (title, caption, plate_lines, cover) in captions.items():
         source = sources[figure_id]
-        path = output_dir / f"{figure_id}.svg"
-        path.write_text(source, encoding="utf-8")
+        filename = f"{figure_id}.svg"
         entries.append(
             {
                 "figure_id": figure_id,
                 "label": "fig:" + figure_id,
                 "title": title,
-                "filename": path.name,
+                "filename": filename,
                 "caption": caption,
                 "alt_text": caption + " " + " ".join(plate_lines),
                 "bytes": len(source.encode("utf-8")),
@@ -147,6 +172,17 @@ def build_all(output_dir, *, declaration, as_of):
         "figures": entries,
         "cover": dict(next(e for e in entries if e["figure_id"] == COVER_ID)),
     }
+    return manifest, sources
+
+
+def build_all(output_dir, *, declaration, as_of):
+    """Build plates from the complete evaluated report, not independently computed examples."""
+    report = read_recovery(declaration, as_of=as_of)
+    manifest, sources = _figure_projection(report)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for figure_id, source in sources.items():
+        (output_dir / f"{figure_id}.svg").write_text(source, encoding="utf-8")
     (output_dir / "iron-figure-report.json").write_text(
         canonical_json(report) + "\n", encoding="utf-8"
     )
@@ -156,18 +192,59 @@ def build_all(output_dir, *, declaration, as_of):
     return manifest
 
 
+def _validate_figure_set(output_dir, manifest):
+    report = strict_loads((output_dir / "iron-figure-report.json").read_text(encoding="utf-8"))
+    # Reproduce the complete report, including raw intake and all nonclaims.
+    # This is the same native correspondence boundary as envelope export.
+    report_envelope(report)
+    expected, sources = _figure_projection(report)
+    if (
+        type(manifest) is not dict
+        or type(manifest.get("figures")) is not list
+        or len(manifest["figures"]) != len(expected["figures"])
+    ):
+        raise ValueError("figure registry differs from native report projection")
+    for entry, projected in zip(manifest["figures"], expected["figures"]):
+        if type(entry) is not dict:
+            raise ValueError("figure registry differs from native report projection")
+        figure_id = projected["figure_id"]
+        if (output_dir / f"{figure_id}.svg").read_bytes() != sources[figure_id].encode("utf-8"):
+            raise ValueError("SVG differs from native report projection")
+        # Rasterization changes only these registered output fields. Preserve
+        # support for mixed SVG/PNG sets and repeated real rasterization.
+        if entry.get("format") == "PNG with renderer provenance":
+            png = output_dir / f"{figure_id}.png"
+            png_bytes = png.read_bytes()
+            if not png_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError("registered raster is not a PNG")
+            projected.update(
+                {
+                    "filename": png.name,
+                    "format": "PNG with renderer provenance",
+                    "bytes": len(png_bytes),
+                    "raster_provenance": f"{figure_id}.provenance.json",
+                }
+            )
+    expected["cover"] = dict(next(e for e in expected["figures"] if e["figure_id"] == COVER_ID))
+    if canonical_json(manifest) != canonical_json(expected):
+        raise ValueError("figure registry differs from native report projection")
+
+
 def build_png(output_dir, figure_id):
     output_dir = Path(output_dir)
     manifest_path = output_dir / FIGURE_REGISTRY_JSON
     manifest = strict_loads(manifest_path.read_text(encoding="utf-8"))
-    entries = [e for e in manifest["figures"] if e["figure_id"] == figure_id]
+    if type(manifest) is not dict or type(manifest.get("figures")) is not list:
+        raise ValueError("invalid figure registry")
+    entries = [
+        e for e in manifest["figures"] if type(e) is dict and e.get("figure_id") == figure_id
+    ]
     if len(entries) != 1:
         raise ValueError("unknown or ambiguous figure id")
+    _validate_figure_set(output_dir, manifest)
     entry = entries[0]
     svg = output_dir / f"{figure_id}.svg"
     png = output_dir / f"{figure_id}.png"
-    if hashlib.sha256(svg.read_bytes()).hexdigest() != entry["svg_sha256"]:
-        raise ValueError("SVG differs from registered source")
     renderer = os.environ.get("IRON_LINE_RSVG_CONVERT") or shutil.which("rsvg-convert")
     if not renderer:
         raise RuntimeError(

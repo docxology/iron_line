@@ -1,4 +1,4 @@
-# Native API · 0.1.0
+# Native API
 
 The root exports `__version__`, `IRON_REQUIREMENTS`, `registry_digest(registry=IRON_REQUIREMENTS)`, `Requirement`, all three public enums (`Outcome`, `Status`, `IntakeStatus`), and `LINE_SET_BINDING`. Every enum member starts `IRON_`; there are no unprefixed aliases. The binding descriptor's registry is the public tuple `IRON_REQUIREMENTS`; its digest callable accepts that tuple. `data/binding_declaration.json` is a separate ten-field LineEntry proposal with null position/stage. The family reader owns admission and positional assignment; the native package does not import it.
 
@@ -29,14 +29,22 @@ envelope = report_envelope(report, source_snapshot_refs=())
 
 Applicable episode precedence is miss, missing material, aged, within declared targets. Identity mismatch/future dating preclude applicability. Other malformed exercise rows add missing material to otherwise matching episodes: a known miss remains a miss, while a favorable episode cannot conceal potentially contrary unknown data. Scenario summary states are unexercised, episodes-recorded, or unavailable, not success. The top-level `read_state` distinguishes no-scenarios, unavailable intake, and declaration-recorded.
 
+Only failures of required outcomes create outcome misses. Additional recorded outcomes, including failed ones, remain visible but cannot satisfy a required outcome or change its comparison. The `IRON_OUTCOMES` registry rule describes this required-outcome policy; it does not broaden the evaluator to arbitrary additional checks.
+
 ## Serialization and custody
 
 `strict_loads(text)` rejects duplicate fields, floats/nonfinite values, and invalid Unicode. `canonical_json(value)` returns sorted-key compact JSON with unchanged array order and no ASCII escaping. `content_digest(value)` is SHA-256 of its UTF-8 bytes. This is the declared native canonicalization, not an RFC 8785 claim and not a signature.
+Integer tokens remain exact beyond the host interpreter's decimal-string digit
+ceiling. Encoding, decoding, archive custody and displayed metrics use local
+bounded-size decimal chunks; they do not change the process-wide security
+setting, coerce integers to strings, or change existing supported canonical bytes.
 
 `archive_recovery(declaration, *, as_of)` produces a lossless supported-input archive. `load_archive(value)` validates the producing policy, shapes and content identities; it does not silently assert calculation correctness. `replay_archive(value)` explicitly recomputes and compares the entire archive/report/intake. `effective_policy()` exposes the exact evaluator/schema/registry/canonicalization policy.
 
-`report_envelope(report, *, source_snapshot_refs=())` validates a complete native report by reconstructing its original input from intake and reproducing it, then binds the full report content identity and all scenario/episode/intake surfaces. Its common-envelope `registry_digest` and `report_ref` use bare 64-character lowercase hexadecimal SHA-256, without the native `sha256:` prefix. This transport projection does not change native scenario, report, or archive identities. It never accepts a caller-supplied instrument identity or a favorable projection. See [archive.md](archive.md).
+`report_envelope(report, *, source_snapshot_refs=())` validates a complete native report by reconstructing its original input from intake and reproducing it, then binds the full report content identity and all scenario/episode/intake surfaces. It projects that detached reproduced report: subsequent mutations of the caller's report cannot change the envelope, and envelope mutations cannot change the caller's report. The envelope remains ordinary mutable JSON data, not a tamper-proof container. Its common-envelope `registry_digest` and `report_ref` use bare 64-character lowercase hexadecimal SHA-256, without the native `sha256:` prefix. This transport projection does not change native scenario, report, or archive identities. It never accepts a caller-supplied instrument identity or a favorable projection. See [archive.md](archive.md).
 
 `NONCLAIMS` travels in every report and envelope. `DeclarationError` separates rejected configuration/unsupported encoding from retained native unavailable row findings. No native function fetches a reference, grants permission, or authenticates a measurement.
 
-Native figure export rejects XML 1.0-ineligible text with `ValueError` before writing SVGs or a successful registry. The native JSON/report domain remains unchanged; figure export does not silently rewrite declared identities.
+Native figure export rejects raw displayed XML 1.0-ineligible text with `ValueError` before whitespace handling or writing SVGs or a successful registry. This includes vertical tab and form feed; these are not silently replaced or escaped into admissibility. The native JSON/report domain remains unchanged. Displayed scenario/exercise IDs are quoted JSON string representations with every whitespace scalar escaped (including space as `\u0020`) and literal backslashes escaped. Decoding these representations recovers the exact accepted IDs; visual line wrapping is presentational, and registry alt text retains the unwrapped representations. Native values and digests do not change.
+
+`iron_line.figures.build_all(output_dir, *, declaration, as_of)` accepts arbitrary supported caller declarations, not only the bundled synthetic example. Its captions make no synthetic/observed provenance assertion. `build_png(output_dir, figure_id)` and `build_cover_png(output_dir)` require the retained complete report, current native registry and full deterministic figure set to correspond before resolving or invoking a real renderer. Generated registries may contain SVG entries, raster entries, or both; raster output fields and the coherent cover binding remain checked. See [publication.md](publication.md).

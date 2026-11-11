@@ -322,6 +322,73 @@ def test_envelope_binds_complete_report_and_refuses_favorable_substitution():
         report_envelope(altered)
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        ("scenarios", 0, "episodes", 0, "status"),
+        ("scenarios", 0, "episodes", 0, "comparisons", "restore", "measured_seconds"),
+        ("scenarios", 0, "episodes", 0, "recorded_outcomes", 0, "source_refs"),
+        ("scenarios", 0, "episodes", 0, "flags"),
+        ("scenarios", 1, "flags"),
+        ("intake", 1, "raw", "opaque", "items"),
+        ("intake", 1, "errors"),
+        ("intake", 2, "raw", "outcomes", 0, "source_refs"),
+        ("intake", 4, "raw", "opaque", "items"),
+        ("intake", 4, "errors"),
+        ("unassigned_exercises", 0, "exercise", "outcomes", 0, "source_refs"),
+        ("scope_and_nonclaims",),
+    ],
+)
+def test_envelope_owns_all_nested_transport_values_in_both_directions(path):
+    s = scenario()
+    raw = Declaration(
+        s.subject_id,
+        (s,),
+        (
+            exercise(s, restore_seconds=2400),
+            exercise(s, exercise_id="unassigned", scenario_id="unknown"),
+        ),
+    ).canonical()
+    raw["scenarios"].append({"opaque": {"items": ["retained"]}})
+    raw["exercises"].append({"opaque": {"items": ["retained exercise"]}})
+    report = read_recovery(raw, as_of="2026-10-20")
+    original = deepcopy(report)
+    envelope = report_envelope(report)
+    exported = canonical_json(envelope)
+
+    def replace_value(root):
+        for part in path[:-1]:
+            root = root[part]
+        root[path[-1]] = ["caller mutation"]
+
+    replace_value(report)
+    assert canonical_json(envelope) == exported
+    assert envelope["report_ref"] == content_digest(original).removeprefix("sha256:")
+
+    report = deepcopy(original)
+    envelope = report_envelope(report)
+    target = envelope if path[0] == "scope_and_nonclaims" else envelope["native_status"]
+    replace_value(target)
+    assert report == original
+    # Mutating a transported value cannot alter a later independent export.
+    assert canonical_json(report_envelope(report)) == exported
+
+
+def test_only_required_outcome_failures_are_misses_but_all_outcomes_survive():
+    s = scenario()
+    extra = OutcomeResult("additional-check", Outcome.IRON_FAILED, ("record:additional",))
+    e = exercise(s)
+    report = reading(s, (replace(e, outcomes=e.outcomes + (extra,)),))
+    result = episode(report)
+    assert result["status"] == "IRON_WITHIN_DECLARED_TARGETS"
+    assert result["misses"] == []
+    assert extra.canonical() in result["recorded_outcomes"]
+    required_failure = replace(e.outcomes[0], result=Outcome.IRON_FAILED)
+    failed = episode(reading(s, (replace(e, outcomes=(required_failure,) + e.outcomes[1:]),)))
+    assert failed["status"] == "IRON_TARGET_MISSED"
+    assert "outcome:" + required_failure.outcome_id in failed["misses"]
+
+
 def test_envelope_distinguishes_no_scenarios_from_unavailable_scenario():
     empty = read_recovery(Declaration("synthetic:service", (), ()), as_of="2026-10-20")
     invalid = read_recovery(

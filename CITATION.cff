@@ -1,8 +1,9 @@
 cff-version: 1.2.0
-message: "Cite this versioned source; no DOI or prior publication is claimed."
+message: "Cite PRIVATE proposed source version 0.2.0 by authorized repository access and version. Version 0.1.0 had a private GitHub Release, not a DOI deposit. This candidate declares no DOI or deposit authority."
 title: "The Iron Line: Documented Recovery and Recorded Target Comparisons"
 type: software
-version: 0.1.0
+version: 0.2.0
+date-released: "2026-11-09"
 authors:
   - family-names: Friedman
     given-names: Daniel Ari
@@ -10,6 +11,10 @@ authors:
     affiliation: "Active Inference Institute"
     email: "daniel@activeinference.institute"
 license: Apache-2.0
+repository-code: "https://github.com/docxology/iron_line"
+identifiers:
+  - type: url
+    value: "https://github.com/docxology/iron_line"
 abstract: "A bounded native instrument for scenario-bound recorded exercise-target comparisons, not recovery certification. Prose is CC-BY-4.0; code is Apache-2.0."
 keywords:
   - documented recovery

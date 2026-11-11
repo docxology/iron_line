@@ -15,3 +15,5 @@ Silver remains custody/rehearsal, Blue remains ongoing care, and Green remains l
 The manuscript cites NIST contingency-planning material as narrow motivation for scenario-specific exercises and recovery metrics. Iron neither implements a complete NIST program nor asserts NIST compliance, federal applicability, certification, or control satisfaction. The synthetic examples are not measured performance evidence.
 
 Privacy is a separate responsibility. Reports/archives retain raw malformed rows, source refs and contrary episodes: do not publish them without disclosure review. The repository is private; package code does not enforce authorization to disclose caller data.
+
+Generic figure captions do not establish synthetic or observed provenance. Only the separately identified bundled example is declared synthetic. A report/registry/SVG correspondence check binds a raster to supplied records, not to an authenticated event, truthful observation, or permission to disclose those records.

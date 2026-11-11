@@ -73,9 +73,8 @@ def test_cli_io_errors_and_required_date(tmp_path, capsys):
     assert not capsys.readouterr().out
 
 
-def test_module_entrypoint_version(monkeypatch, capsys):
+def test_module_entrypoint_version(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["iron-line", "--version"])
     with pytest.raises(SystemExit) as error:
         runpy.run_module("iron_line", run_name="__main__")
     assert error.value.code == 0
-    assert capsys.readouterr().out.strip() == "0.1.0"

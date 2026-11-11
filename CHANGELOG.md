@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0 · 2026-11-09
+
+- Preserve exact numeric JSON tokens, complete archive replay and figure metric
+  text beyond the host integer-string digit ceiling using local decimal chunks.
+  Keep the process-wide limit, ordinary canonical bytes, native schema shapes
+  and separate consumer-domain budgets unchanged.
+- Build every envelope projection field from the validated detached report,
+  including nested native status, raw intake, unassigned exercises, and nonclaims;
+  later consumer mutations cannot alter the source report or vice versa.
+- Bind rasterization to the complete deterministic report, registry, cover, and
+  SVG projection before renderer resolution. Hashes alone cannot authorize a
+  mixed-context or altered plate; prior renderer receipts are not authenticated.
+- Display scenario and exercise IDs with reversible quoted representations that
+  distinguish whitespace and literal escapes. Reject raw XML-forbidden controls,
+  including vertical tab and form feed, before wrapping or escaping.
+- Use provenance-neutral generic captions rather than labeling caller reports
+  synthetic or observed. Separately identified synthetic examples remain examples.
+- Correct the `IRON_OUTCOMES` rule text: required outcome failures are misses;
+  additional outcomes remain visible. Evaluation semantics are unchanged, but the
+  registry digest and dependent policy/content identities change. Exact-policy
+  archive admission requires the matching producer for historical artifacts.
+- Keep native schema shapes unchanged; changed figure projections require
+  regeneration, not relabeling of old SVGs or rasters.
+
 ## 0.1.0 · 2026-11-08
 
 - Add frozen scenario/exercise/outcome/declaration records and a meaningful requirement registry with explicit family binding and fully prefixed enum vocabulary.
