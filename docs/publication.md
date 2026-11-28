@@ -16,7 +16,24 @@ The programmatic API is `iron_line.figures.build_all(output_dir, declaration=...
 
 ## Manuscript
 
-The complete manuscript is under `docs/manuscript/`. Its configuration follows the existing native template-compatible `paper/authors/render/metadata` structure, enables PDF/HTML/EPUB, uses `en-US`, and binds the real native PNG cover. Generate the native figures first. Use the parent-authorized read-only export of the verified template renderer, with this repository as the input, without changing an active template checkout. The exact supported renderer command and engine revision must be discovered from that export, then recorded with dependencies, commands, outputs and checksums. A guessed CLI is not supplied as if verified.
+The [manuscript index](manuscript/README.md) lists the sections in reading order. The manuscript configuration enables PDF, HTML, and EPUB in `en-US` and binds the real native PNG cover. Generate the native figures first, then run the pinned template from a separate checkout. Install its [system prerequisites](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/START_HERE.md#step-0-install-prerequisites) and put a `pandoc-crossref` binary built for your Pandoc version on `PATH`.
+
+Run from the Iron project root.
+
+```sh
+project_checkout="$(pwd -P)"
+render_parent="$(mktemp -d)"
+git clone https://github.com/docxology/template.git "$render_parent/template"
+cd "$render_parent/template"
+git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
+uv sync --locked
+mkdir -p projects/working
+ln -s "$project_checkout" projects/working/iron_line
+uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/iron_line
+uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/iron_line
+```
+
+Open `output/pdf/iron_line_combined.pdf`, `output/web/index.html`, and `output/epub/iron_line_combined.epub` in the Iron checkout. Retain `output/reports/validation_report.json` and `output/reports/rendered_provenance.json` with the local build artifacts.
 
 Inspect all three actual formats, cover and accessible figures; check that unfavorable and favorable episodes both appear, source links/DOI attribution remain correct, and no private source provenance leaks into a public artifact. The bibliography's DOI identifies NIST's cited source, not Iron. Rendering failures block artifact publication; do not patch a global engine or silently disable EPUB.
 
