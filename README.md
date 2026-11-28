@@ -39,7 +39,7 @@ A complete typed Silver recovery-rehearsal attachment or Blue verification attac
 ## Source and publication
 
 - [API](docs/api.md), [schemas and intake](docs/schema.md), [archive/envelope](docs/archive.md)
-- [Manuscript](docs/manuscript/01-introduction.md), [rendering and publication](docs/publication.md)
+- [Documentation index](docs/README.md), [manuscript](docs/manuscript/README.md), [rendering and publication](docs/publication.md)
 - [Changelog](CHANGELOG.md), [citation](CITATION.cff)
 
 Native SVGs are deterministic projections of the complete report. PNGs use real librsvg rendering with source/output/renderer/environment provenance. Generated examples and plates are under `output/`; reproduce them using [native recipes](docs/publication.md). Local execution receipts remain private and separate from source and hosted CI. The repository is private; disclosure of source, reports, or references requires a separate review. Main/Witness may name the instrument without receiving private source provenance.
