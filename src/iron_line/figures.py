@@ -127,7 +127,7 @@ def _figure_projection(report):
         for episode in scenario["episodes"]:
             status = episode["status"]
             statuses[status] += 1
-            lines = [f"{status} | age {episode['age_days']} days"]
+            lines = [f"{status} | age (days) {episode['age_days']}"]
             for metric, label in (
                 ("restore", "Restoration"),
                 ("recovery_point_gap", "Recovery point gap"),
