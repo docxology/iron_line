@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "Cite PRIVATE proposed source version 0.2.0 by authorized repository access and version. Version 0.1.0 had a private GitHub Release, not a DOI deposit. This candidate declares no DOI or deposit authority."
-title: "The Iron Line: Documented Recovery and Recorded Target Comparisons"
+message: "Cite this source candidate by version and commit. Earlier private source releases are recorded in the publication guide."
+title: "The Iron Line: Comparing Recorded Recovery Exercises with Declared Targets"
 type: software
-version: 0.2.0
-date-released: "2026-11-09"
+version: 0.2.1
 authors:
   - family-names: Friedman
     given-names: Daniel Ari
@@ -15,7 +14,7 @@ repository-code: "https://github.com/docxology/iron_line"
 identifiers:
   - type: url
     value: "https://github.com/docxology/iron_line"
-abstract: "A bounded native instrument for scenario-bound recorded exercise-target comparisons, not recovery certification. Prose is CC-BY-4.0; code is Apache-2.0."
+abstract: "A Python tool for comparing recorded recovery exercises with a declared scenario, its targets, and required outcomes. Prose is CC-BY-4.0. Code is Apache-2.0."
 keywords:
   - documented recovery
   - recorded exercises

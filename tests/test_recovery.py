@@ -186,16 +186,30 @@ def test_no_metric_merging_and_no_erasure_by_later_good_episode():
 
 def test_incomplete_episodes_cannot_combine_into_success():
     s = scenario()
-    report = reading(
-        s,
+    declaration = Declaration(
+        s.subject_id,
+        (s,),
         (
             exercise(s, exercise_id="duration-only", recovery_point_gap_seconds=None),
             exercise(s, exercise_id="gap-only", restore_seconds=None),
         ),
     )
-    assert [e["status"] for e in report["scenarios"][0]["episodes"]] == [
-        "IRON_MATERIAL_MISSING"
-    ] * 2
+    archive = archive_recovery(declaration, as_of="2026-10-20")
+    replayed = replay_archive(strict_loads(canonical_json(archive)))
+    assert replayed == reading(s, declaration.exercises)
+    envelope = strict_loads(canonical_json(report_envelope(replayed)))
+    assert envelope["schema_version"] == "line.report-envelope/1.0"
+    assert envelope["report_ref"] == content_digest(replayed).removeprefix("sha256:")
+    transported = envelope["native_status"]["scenarios"][0]["episodes"]
+    assert [e["exercise_id"] for e in transported] == ["duration-only", "gap-only"]
+    assert [e["status"] for e in transported] == ["IRON_MATERIAL_MISSING"] * 2
+    assert [
+        (
+            e["comparisons"]["restore"]["measured_seconds"],
+            e["comparisons"]["recovery_point_gap"]["measured_seconds"],
+        )
+        for e in transported
+    ] == [(1200, None), (None, 600)]
 
 
 def test_no_scenarios_and_no_exercises_never_create_success():

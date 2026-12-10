@@ -1,6 +1,6 @@
 # Iron Line manuscript
 
-The manuscript describes how Iron compares observed recovery episodes against
+The manuscript describes how Iron compares recorded recovery episodes against
 the targets and conditions of a declared scenario. The worked examples use
 synthetic data, including unfavorable and incomplete episodes.
 

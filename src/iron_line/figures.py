@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 from html import escape
-from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -54,36 +54,53 @@ def _display_id(value):
     )
 
 
-def _svg(title, description, lines, *, cover=False):
-    for value in chain((title, description), lines):
+def _svg(title, description, sections):
+    for value in (title, description):
         _xml_text(value)
-    lines = [part for line in lines for part in _lines(line)]
-    height = max(420, 150 + 29 * len(lines))
+    width = 1200
     body = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="{height}" viewBox="0 0 1200 {height}" role="img" aria-labelledby="title desc">',
         f'<title id="title">{escape(title)}</title><desc id="desc">{escape(description)}</desc>',
-        f'<rect width="1200" height="{height}" fill="#f8fafc"/>',
-        f'<rect x="16" y="16" width="1168" height="{height - 32}" fill="none" stroke="#263747" stroke-width="4"/>',
-        '<path d="M40 98H1160" stroke="#263747" stroke-width="3"/>',
-        f'<text x="40" y="66" font-family="sans-serif" font-size="30" fill="#152434">{escape(title)}</text>',
+        '<rect width="100%" height="100%" fill="#f4f7fa"/>',
+        '<rect width="1200" height="102" fill="#17263b"/>',
+        f'<text x="44" y="64" font-size="40" font-weight="bold" fill="white">{escape(title)}</text>',
     ]
-    if cover:
+    y = 132
+    for label, lines, accent in sections:
+        wrapped_label = _lines(label)
+        wrapped_lines = [part for line in lines for part in _lines(line)]
+        block_height = 38 + 35 * len(wrapped_label) + 31 * len(wrapped_lines)
         body.append(
-            '<path d="M1060 150V280M1025 170L1095 240M1095 170L1025 240" fill="none" stroke="#43596d" stroke-width="6"/>'
+            f'<rect x="42" y="{y}" width="1116" height="{block_height}" fill="white" stroke="#acb9c8"/>'
         )
-    for index, line in enumerate(lines):
-        body.append(
-            f'<text x="40" y="{135 + index * 29}" font-family="sans-serif" font-size="20" fill="#152434">{escape(line)}</text>'
-        )
-    body.append("</svg>")
-    return "\n".join(body) + "\n"
+        body.append(f'<rect x="42" y="{y}" width="8" height="{block_height}" fill="{accent}"/>')
+        text_y = y + 35
+        for part in wrapped_label:
+            body.append(
+                f'<text x="70" y="{text_y}" font-size="25" font-weight="bold" fill="{accent}">{escape(part)}</text>'
+            )
+            text_y += 35
+        for part in wrapped_lines:
+            body.append(
+                f'<text x="70" y="{text_y}" font-size="24" fill="#17263b">{escape(part)}</text>'
+            )
+            text_y += 31
+        y += block_height + 15
+    height = y + 15
+    return "\n".join(
+        [
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">',
+            *body,
+            "</svg>",
+            "",
+        ]
+    )
 
 
 def _lines(text):
     _xml_text(text)
     return textwrap.wrap(
         text,
-        width=96,
+        width=67,
         break_long_words=True,
         break_on_hyphens=False,
         replace_whitespace=False,
@@ -97,54 +114,98 @@ def _metric_text(value):
 
 def _figure_projection(report):
     """Pure deterministic plate/registry projection of a complete native report."""
-    lines = [
-        f"Review date: {report['review_date']} | Read state: {report['read_state']}",
-        "Every recorded episode remains separate; no scenario success aggregate.",
-    ]
+    neutral = "#263e59"
+    caution = "#903e29"
+    evidence = "#205653"
+    read_context = f"Review date {report['review_date']} | {report['read_state']}"
+    episode_sections = [("Declared review", [read_context], neutral)]
+    statuses = Counter()
     for scenario in report["scenarios"]:
-        lines.append(f"Scenario {_display_id(scenario['scenario_id'])}: {scenario['status']}")
+        episode_sections.append(
+            (f"Scenario {_display_id(scenario['scenario_id'])}:", [scenario["status"]], neutral)
+        )
         for episode in scenario["episodes"]:
-            lines.append(
-                f"Episode {_display_id(episode['exercise_id'])}: {episode['status']} | age {episode['age_days']} days"
-            )
-            for metric in ("restore", "recovery_point_gap"):
+            status = episode["status"]
+            statuses[status] += 1
+            lines = [f"{status} | age {episode['age_days']} days"]
+            for metric, label in (
+                ("restore", "Restoration"),
+                ("recovery_point_gap", "Recovery point gap"),
+            ):
                 comparison = episode["comparisons"][metric]
+                delta = comparison["over_limit_seconds"]
+                sign = "+" if delta is not None and delta > 0 else ""
                 lines.append(
-                    f"  {metric}: measured {_metric_text(comparison['measured_seconds'])} s; "
+                    f"{label}: measured {_metric_text(comparison['measured_seconds'])} s; "
                     f"limit {_metric_text(comparison['limit_seconds'])} s; "
-                    f"over-limit delta {_metric_text(comparison['over_limit_seconds'])} s"
+                    f"difference {sign}{_metric_text(delta)} s"
                 )
-            lines.append("  flags: " + (", ".join(episode["flags"]) or "none"))
-    lines.append(
-        f"Retained intake rows: {len(report['intake'])}; unassigned exercises: {len(report['unassigned_exercises'])}."
+            lines.append("Flags: " + (", ".join(episode["flags"]) or "none"))
+            episode_sections.append(
+                (
+                    f"Episode {_display_id(episode['exercise_id'])}:",
+                    lines,
+                    evidence if status == "IRON_WITHIN_DECLARED_TARGETS" else caution,
+                )
+            )
+    intake = f"Retained intake rows: {len(report['intake'])}; unassigned exercises: {len(report['unassigned_exercises'])}."
+    episode_sections.append(
+        ("Intake and interpretation", [intake, "Each episode is read separately."], neutral)
     )
+    cover_sections = [
+        (
+            "Worked pipeline",
+            [
+                "Daniel Ari Friedman | Active Inference Institute",
+                f"Version {__version__} | {read_context}",
+            ],
+            neutral,
+        ),
+        (
+            "1. Declare the comparison",
+            [
+                "Disruption, acceptable restored condition, procedure and environment.",
+                "Set required outcomes, time limits and a calendar review window.",
+            ],
+            neutral,
+        ),
+        (
+            "2. Evaluate each recorded episode",
+            [
+                "Match the scenario and check the date. Compare seconds and outcomes.",
+                "Retain missed targets, missing material and aging flags together.",
+            ],
+            caution,
+        ),
+        (
+            "3. Read the episode vector",
+            [
+                *(f"{count}  {status}" for status, count in statuses.items()),
+                intake,
+                "The full report and its replay preserve each comparison.",
+            ],
+            evidence,
+        ),
+    ]
     captions = {
         COVER_ID: (
             "The Iron Line",
-            "Symbolic cover: bounded recovery documentation, not a measured recovery result.",
-            [
-                "Documented recovery and recorded target comparisons",
-                f"Version {__version__} | November 9, 2026",
-                "Daniel Ari Friedman | Active Inference Institute",
-                "SYMBOLIC COVER — NOT A MEASURED OUTCOME",
-                "A disruption is bounded. Every contrary episode stays visible.",
-                "No recovery, resilience, uptime, consent, or permission certification.",
-            ],
-            True,
+            "Worked pipeline from a declared disruption to separate episode comparisons. Counts describe the supplied records.",
+            cover_sections,
         ),
         "iron-episode-comparisons": (
             "Recorded recovery episodes",
-            "All scenario and episode statuses and metric comparisons from the caller-supplied native report; observations and declaration provenance are not authenticated.",
-            lines,
-            False,
+            "Compare each measured value with its limit in seconds. Difference means measured minus limit. Each supplied episode has its own findings.",
+            episode_sections,
         ),
     }
     sources = {
-        figure_id: _svg(title, caption, plate_lines, cover=cover)
-        for figure_id, (title, caption, plate_lines, cover) in captions.items()
+        figure_id: _svg(title, caption, sections)
+        for figure_id, (title, caption, sections) in captions.items()
     }
     entries = []
-    for figure_id, (title, caption, plate_lines, cover) in captions.items():
+    for figure_id, (title, caption, sections) in captions.items():
+        accessible_text = " ".join(text for label, lines, _ in sections for text in (label, *lines))
         source = sources[figure_id]
         filename = f"{figure_id}.svg"
         entries.append(
@@ -154,10 +215,10 @@ def _figure_projection(report):
                 "title": title,
                 "filename": filename,
                 "caption": caption,
-                "alt_text": caption + " " + " ".join(plate_lines),
+                "alt_text": caption + " " + accessible_text,
                 "bytes": len(source.encode("utf-8")),
                 "format": "deterministic SVG",
-                "source": "Complete native Iron report; cover is symbolic",
+                "source": "Complete native Iron report",
                 "generated_by": "iron_line.figures.build_all",
                 "svg_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
                 "report_ref": content_digest(report),

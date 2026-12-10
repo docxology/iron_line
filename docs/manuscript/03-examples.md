@@ -1,21 +1,34 @@
-# Worked examples
+# Compare two records for one disruption
 
-The strict JSON declaration in `data/examples/recovery.json` describes synthetic loss of a selected artifact store. Its acceptable restored condition requires both a matching manifest and a readable restored document. Declared limits are 1800 restoration seconds and a 900-second recovery-point gap. The review window is 30 calendar days. Procedure and environment identities are explicitly caller-declared synthetic full digests; they are not fetched or authenticated. The canonical scenario identity binds all scenario content. These are specification examples, not observed drills or executed results.
+Start with `data/examples/recovery.json`. The disruption is loss of a selected artifact store. An acceptable restoration requires a matching manifest and a readable restored document. The scenario sets a restoration limit of 1,800 seconds, a recovery-point gap limit of 900 seconds and a 30-day review window. Procedure and environment digests are synthetic declarations. The native scenario digest binds the full scenario, including the limits and required outcomes.
 
-At review date October 20, 2026, `episode-slow` is dated October 19 and records 2400 restoration seconds and a 600-second recovery-point gap. Both required outcomes are recorded met with synthetic references. Its restoration delta is $2400-1800=600$ seconds; its gap delta is $600-900=-300$ seconds. The expected episode result is target-missed. A good gap does not compensate for the restoration miss.
+Run `iron-line report data/examples/recovery.json --as-of 2026-10-20` from the checkout. Read `scenarios[0].episodes` in order. Both required outcomes are recorded as met in each row. The difference is measured seconds minus the limit in seconds.
 
-The later episode on October 20 records 1200 restoration seconds and the same 600-second gap, again with both required outcomes recorded met. Its expected result is within declared targets, with a 600-second restoration margin and a 300-second gap margin. The slow episode remains target-missed. The scenario summary says episodes-recorded with both identities; it never says ready or resilient.
+| Recorded exercise | Restoration, measured / limit (s) | Recovery-point gap, measured / limit (s) | Primary finding |
+| --- | ---: | ---: | --- |
+| `episode-slow` | 2,400 / 1,800 (+600) | 600 / 900 (−300) | `IRON_TARGET_MISSED` |
+| `episode-later-within` | 1,200 / 1,800 (−600) | 600 / 900 (−300) | `IRON_WITHIN_DECLARED_TARGETS` |
 
-![All recorded synthetic recovery episodes, including the 600-second restoration miss and the later within-target episode. Each episode retains its own metric comparisons; there is no overall recovery score.](../../output/figures/iron-episode-comparisons.png){#fig:iron-episode-comparisons}
+The earlier record preserves the restoration miss even though its gap meets the limit. The later record meets both declared limits. The scenario lists both episodes with `IRON_EPISODES_RECORDED`. The bundled example and installed-distribution check use the same fixture and review date. These values describe a synthetic declaration.
 
-The figure builder obtains these displayed values from the native report and records that complete report's content identity. The figure is not a separate calculator. Its raster output requires real librsvg execution with recorded renderer/source/output provenance; no raster output or execution receipt is claimed in this authored manuscript.
+![Recorded restoration and recovery-point comparisons. The earlier episode exceeds the restoration limit by 600 seconds. Both gaps are 300 seconds below the limit, and the later episode meets both limits.](../../output/figures/iron-episode-comparisons.png){#fig:iron-episode-comparisons}
 
-## Boundary variations
+The figure builder reads the same evaluator output. Its registry binds the comparison plate and the cover pipeline to the complete native report. See the publication guide for raster reproduction.
 
-A matching complete episode dated September 20 at the October 20 review has age 30 and remains inside the window. September 19 gives age 31 and is aged. October 21 is future, cannot support the current reading, and remains visible as not applicable. Changing a current target, required outcome, procedure identity or environment without rebinding the exercise prevents inherited support.
+## Decision boundaries
 
-Removing a restoration metric makes it missing material, not an instantaneous restoration. An unrecorded target also prevents within-targets. Recording a failed required manifest outcome yields target-missed even if restoration is fast. If the record is simultaneously old and lacks outcome references, the miss remains primary while aged and missing flags survive.
+Hold the scenario and review date fixed. The native behavioral controls exercise these changes to the recorded episodes in `tests/test_recovery.py`.
 
-A fast duration-only episode and a separate gap-only episode are both incomplete. Their measurements do not combine. Likewise, missing outcome IDs cannot be filled by unrelated extra outcome IDs or by another episode. A malformed exercise remains in the intake transcript and prevents a superficially favorable surviving row from concealing possible contrary material. Duplicate IDs do not authorize choosing the better duplicate.
+| Variation | Primary finding | Reading |
+| --- | --- | --- |
+| Matching episode and both measurements equal the limits | `IRON_WITHIN_DECLARED_TARGETS` | A zero difference satisfies each limit when the required material is present. |
+| Complete matching episode on September 20 | `IRON_WITHIN_DECLARED_TARGETS` | Age equals the 30-day window. |
+| Complete matching episode on September 19 | `IRON_EXERCISE_AGED` | Age is 31 days and exceeds the window. |
+| Future episode on October 21 or mismatched scenario, procedure or environment | `IRON_EXERCISE_NOT_APPLICABLE` | The record stays visible with the future or identity-mismatch flag. |
+| Old episode with a recorded failed manifest and missing reference | `IRON_TARGET_MISSED` | The miss stays primary with the `aged` and `missing-material` flags. |
 
-An empty exercise inventory leaves a valid scenario unexercised. An empty scenario inventory is explicitly no-scenarios. All-invalid rows are unavailable rather than empty success. A complete custody/rehearsal declaration in Silver or a complete care declaration in Blue does not manufacture Iron observations. Conversely, a within-target Iron episode cannot repair a refusal, create consent or authorize release of private data.
+A null measurement or target leaves that comparison's difference null. A malformed or ambiguous exercise remains in the intake transcript and blocks favorable support. An empty exercise inventory leaves a valid scenario unexercised. An empty scenario inventory is explicitly no scenarios.
+
+## Round-trip incomplete episodes
+
+Start with the later record and make a duration-only copy with a null gap. Make a separate gap-only copy with a null duration and a distinct exercise ID. Retain the same scenario, procedure, environment, outcomes and review date. Archive the declaration, replay it, and export its `line.report-envelope/1.0` value. `test_incomplete_episodes_cannot_combine_into_success` checks the exact replay and the transported `report_ref`, episode IDs, metrics and `IRON_MATERIAL_MISSING` statuses. The complete transported vector shows where each measurement was recorded and where the corresponding field is absent. For canonical output and the reproducible CLI sequence, see the [standalone guide](../../STANDALONE.md).

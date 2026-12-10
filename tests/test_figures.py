@@ -62,6 +62,11 @@ def test_real_rasterization_binds_every_episode_and_source(tmp_path):
     report = json.loads((output / "iron-figure-report.json").read_text())
     assert registry["report_ref"] == content_digest(report)
     assert registry["cover"] in registry["figures"]
+    cover = ElementTree.fromstring((output / "iron-line-cover.svg").read_bytes())
+    cover_text = " ".join(cover.itertext())
+    assert "Worked pipeline" in cover_text
+    assert "1  IRON_TARGET_MISSED" in cover_text
+    assert "1  IRON_WITHIN_DECLARED_TARGETS" in cover_text
     text = " ".join(
         ElementTree.fromstring((output / "iron-episode-comparisons.svg").read_bytes()).itertext()
     )
@@ -235,7 +240,7 @@ def test_large_metric_tokens_remain_complete_in_svg_and_accessible_text(tmp_path
     )
     assert "measured " + token + " s" in visible
     assert "measured " + token + " s" in entry["alt_text"]
-    assert "over-limit delta 1 s" in visible
+    assert "difference +1 s" in visible
     height = float(document.get("height"))
     for element in document.iter("{http://www.w3.org/2000/svg}text"):
         assert float(element.get("y")) + float(element.get("font-size")) <= height

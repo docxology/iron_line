@@ -1,11 +1,11 @@
 paper:
-  title: "The Iron Line: Documented Recovery and Recorded Target Comparisons"
-  subtitle: "A bounded native comparison instrument; synthetic examples are not observed exercises"
+  title: "The Iron Line: Comparing Recorded Recovery Exercises with Declared Targets"
+  subtitle: "A Python tool for reading separate exercise records"
   cover:
     image: "../../output/figures/iron-line-cover.png"
-    alt: "Iron Line symbolic cover with a gray six-spoke marker: bounded disruption and retained contrary episodes; no recovery, resilience, uptime, consent, or permission certification."
-  version: "0.2.0"
-  date: "2026-11-09"
+    alt: "Worked Iron pipeline. Declare the disruption, limits and outcomes, then compare each applicable episode. The example retains the restoration miss alongside the within-target episode."
+  version: "0.2.1"
+  date: "2026-12-10"
 authors:
   - name: "Daniel Ari Friedman"
     orcid: "0000-0001-6232-9096"
@@ -25,6 +25,6 @@ render:
     epub: true
 metadata:
   license: "CC-BY-4.0 (prose); Apache-2.0 (code)"
-  status: "PRIVATE source edition; synthetic examples. Native qualification, rendered artifacts, and GitHub Release require separate receipts. The 0.1.0 private release had no DOI deposit; no new deposit or disclosure authority."
-  geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
+  status: "Source candidate with synthetic examples. See the publication guide for separate release and deposit records."
+  geometry: "left=0.7in,right=0.7in,top=0.7in,bottom=0.7in"
   language: "en-US"

@@ -1,6 +1,6 @@
 ---
-title: "The Iron Line: Documented Recovery and Recorded Target Comparisons"
+title: "The Iron Line: Comparing Recorded Recovery Exercises with Declared Targets"
 author: "Daniel Ari Friedman"
 lang: en-US
-date: "2026-11-09"
+date: "2026-12-10"
 ---

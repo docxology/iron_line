@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 SCHEMA = "iron.declaration/1.0"
 REPORT_SCHEMA = "iron.report/1.0"
 EVALUATOR = "iron.recorded-target-comparison/1.0"

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1 · Candidate
+
+- Explain the exercise review through a report-driven cover and readable episode
+  panels with signed differences in seconds and labels that carry status in print.
+- Bind the worked comparisons, calendar boundaries and incomplete-episode
+  transport examples to the fixture and executable controls.
+- Exercise each built distribution in an independent environment through the public
+  CLI, including report/envelope identity, archive replay and strict input rejection.
+- The evaluator, registry and schema vocabulary remain the same. The archive's
+  exact-producer check includes the package version. Use the original tagged
+  producer to replay archived records from that version.
+
 ## 0.2.0 · 2026-11-09
 
 - Preserve exact numeric JSON tokens, complete archive replay and figure metric
