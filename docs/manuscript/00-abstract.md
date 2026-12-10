@@ -1,3 +1,5 @@
 # Abstract
 
 A reviewer of a recovery exercise needs to see which recorded outcomes meet the targets for a named disruption. Iron takes a scenario, the exercise records, and an explicit review date. Its Python command compares the declared procedure and environment, measured restoration time, recovery-point gap and required outcomes for each episode. It produces a JSON report that preserves every episode and the reasons for findings, including misses, incomplete material, and expired or mismatched records. The same comparison supplies a replayable archive and an envelope for downstream review. The synthetic teaching declaration retains a restoration miss alongside a later within-target episode and shows how incomplete records stay separate. These cases establish the calculation on the supplied inputs. Questions about actual recovery, operating performance and the usefulness of separate packaging require independent evidence.
+
+Working paper edition DOI [10.5281/zenodo.25069693](https://doi.org/10.5281/zenodo.25069693).

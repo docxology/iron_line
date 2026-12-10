@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite this source candidate by version and commit. Earlier private source releases are recorded in the publication guide."
+message: "Cite the software by source version and cite the accompanying working paper by its edition DOI."
 title: "The Iron Line: Comparing Recorded Recovery Exercises with Declared Targets"
 type: software
 version: 0.2.1
@@ -14,8 +14,20 @@ repository-code: "https://github.com/docxology/iron_line"
 identifiers:
   - type: url
     value: "https://github.com/docxology/iron_line"
-abstract: "A Python tool for comparing recorded recovery exercises with a declared scenario, its targets, and required outcomes. Prose is CC-BY-4.0. Code is Apache-2.0."
+abstract: "A Python tool for comparing recorded recovery exercises with a declared scenario, its targets, and required outcomes. Authored prose and artwork are CC BY 4.0. Code is Apache-2.0."
 keywords:
   - documented recovery
   - recorded exercises
   - contingency planning
+preferred-citation:
+  type: report
+  title: "The Iron Line: Comparing Recorded Recovery Exercises with Declared Targets"
+  authors:
+    - family-names: Friedman
+      given-names: Daniel Ari
+      orcid: "https://orcid.org/0000-0001-6232-9096"
+      affiliation: "Active Inference Institute"
+  year: 2026
+  version: 0.2.1
+  doi: "10.5281/zenodo.25069693"
+  url: "https://zenodo.org/records/25069693"

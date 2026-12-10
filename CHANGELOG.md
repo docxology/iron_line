@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 · Candidate
+## 0.2.1
 
 - Explain the exercise review through a report-driven cover and readable episode
   panels with signed differences in seconds and labels that carry status in print.
@@ -8,6 +8,8 @@
   transport examples to the fixture and executable controls.
 - Exercise each built distribution in an independent environment through the public
   CLI, including report/envelope identity, archive replay and strict input rejection.
+- Record the December 10, 2026 working paper and its
+  [edition DOI](https://doi.org/10.5281/zenodo.25069693).
 - The evaluator, registry and schema vocabulary remain the same. The archive's
   exact-producer check includes the package version. Use the original tagged
   producer to replay archived records from that version.

@@ -35,7 +35,11 @@ uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/
 
 Open `output/pdf/iron_line_combined.pdf`, `output/web/index.html`, and `output/epub/iron_line_combined.epub` in the Iron checkout. Retain `output/reports/validation_report.json` and `output/reports/rendered_provenance.json` with the local build artifacts.
 
-Inspect all three actual formats, cover and accessible figures; check that unfavorable and favorable episodes both appear, source links/DOI attribution remain correct, and no private source provenance leaks into a public artifact. The bibliography's DOIs identify the cited NIST works. Rendering failures block artifact publication; do not patch a global engine or silently disable EPUB.
+Inspect the cover and accessible figures in all three formats. Check that both
+worked episodes appear, the cover links to the publication series DOI, and the
+abstract links to the exact edition DOI. The bibliography's DOIs identify the
+cited NIST works. Screen public artifacts for private source provenance and
+resolve rendering failures before publication.
 
 ## Final native gates and package
 
@@ -78,12 +82,28 @@ receipts with their respective source identities.
 | [v0.1.0](https://github.com/docxology/iron_line/releases/tag/v0.1.0) | November 9, 2026 at 03:12:35 | `b4f1a200e3d511fd144dbfb18ece05c8df10f29b` | 0 |
 | [v0.2.0](https://github.com/docxology/iron_line/releases/tag/v0.2.0) | November 11, 2026 at 03:26:34 | `caca17e9f7a67bafe4cf7acc798a5a558365d159` | 0 |
 
-Both were ordinary GitHub Releases in a private repository. The archived
-release notes remain authoritative for the authored changes and historical
-qualification. The working source describes candidate **0.2.1**. Use the
-exact producing version when replaying a historical archive. Iron's own
-production DOI requires verified record metadata before use in a release.
+Both releases were issued while the repository was private. Use the archived
+release notes for their changes and qualification, and the exact producing
+version when replaying a historical archive.
 
-The release review covers Git custody, canonical source pins, disclosure, tags and GitHub Release assets. Keep each historical tag and edition at its recorded identity. Public Line Set and Witness updates use separately approved synthetic envelope exports and reviewed public source references.
+The software release for this edition uses
+[tag v0.2.1](https://github.com/docxology/iron_line/releases/tag/v0.2.1).
+GitHub records the publication timestamp and downloadable assets for that tag.
+The working paper is dated December 10, 2026. Its
+[edition DOI](https://doi.org/10.5281/zenodo.25069693) identifies the
+[version record](https://zenodo.org/records/25069693), and its
+[concept DOI](https://doi.org/10.5281/zenodo.25069692) identifies the series.
+Daniel Ari Friedman is the author and lists Active Inference Institute as his
+affiliation. Authored prose and artwork carry CC BY 4.0 under
+[LICENSE-CONTENT](../LICENSE-CONTENT). Code carries Apache-2.0 under
+[LICENSE](../LICENSE). See [NOTICE](../NOTICE) for attribution.
 
-Before an authorized Iron GitHub Release, conclusively inspect repository hooks. This private repository has no authority for new deposit automation; an unexpected or inconclusive hook state blocks its Release. The owner's November 8, 2026 approval of existing public siblings' automatic Zenodo publication does not authorize disclosing Iron. No PyPI publication or guessed DOI is permitted. A version, source CI file, or manuscript date is not publication evidence; release notes must distinguish actual gate/render receipts from expected behavior and retain failures.
+The release review covers Git custody, exact source pins, disclosure, tags,
+and release assets. Keep each historical tag and edition at its recorded
+identity. Public Line Set and Witness updates use separately reviewed
+synthetic envelope exports and public source references.
+
+This edition uses a manual Zenodo deposit. Verify the release hooks before
+staging and resolve any automation that could archive the same release. Record
+the actual local qualification, hosted jobs, render results, and publication
+readback with the corresponding exact source and assets.

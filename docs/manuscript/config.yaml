@@ -23,8 +23,12 @@ render:
     slides: false
     docx: false
     epub: true
+publication:
+  doi: "10.5281/zenodo.25069692"
+  version_doi: "10.5281/zenodo.25069693"
+  version_record: "https://zenodo.org/records/25069693"
 metadata:
-  license: "CC-BY-4.0 (prose); Apache-2.0 (code)"
-  status: "Source candidate with synthetic examples. See the publication guide for separate release and deposit records."
+  license: "CC-BY-4.0 (prose and artwork), Apache-2.0 (code)"
+  status: "Working paper with synthetic examples."
   geometry: "left=0.7in,right=0.7in,top=0.7in,bottom=0.7in"
   language: "en-US"
