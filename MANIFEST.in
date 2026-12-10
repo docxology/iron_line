@@ -2,6 +2,7 @@ include README.md STANDALONE.md AGENTS.md CHANGELOG.md CITATION.cff LICENSE LICE
 include uv.lock
 recursive-include src *.py
 recursive-include tests *.py
+recursive-include scripts *.py
 recursive-include docs *.md *.yaml *.bib
 recursive-include data *.json
 recursive-include .github *.yml *.yaml
