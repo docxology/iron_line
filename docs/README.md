@@ -6,7 +6,7 @@ records, including incomplete evidence and adverse results.
 
 | Topic | Guide |
 | --- | --- |
-| Callable interfaces | [API](api.md) |
+| Callable interfaces | [Interface index](api/README.md) |
 | Accepted records | [Schema](schema.md) |
 | Archived envelopes and custody | [Archive guide](archive.md) |
 | Rationale and interpretation boundaries | [Design decision](design-decision.md) · [Scope](nonclaims.md) |
