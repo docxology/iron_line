@@ -1,6 +1,6 @@
 # Standalone operation
 
-Iron needs Python >=3.10 and the standard library at runtime; installation does not require any line-family repository, GitVault service, network reference fetching, or manuscript renderer.
+Iron needs Python >=3.10 and the standard library at runtime; installation does not require any line-family repository, network reference fetching, or manuscript renderer.
 
 ```sh
 python -m venv .venv
