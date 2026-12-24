@@ -159,6 +159,36 @@ def test_archive_intake_requires_exact_correspondence():
         load_archive(altered)
 
 
+def test_archive_metadata_requires_exact_correspondence():
+    selected = scenario()
+    archive = archive_recovery(
+        Declaration(selected.subject_id, (selected,), (exercise(selected),)), as_of="2026-10-20"
+    )
+    altered = deepcopy(archive)
+    altered["review_date"] = "2026-10-21"
+    altered["archive_digest"] = content_digest(
+        {k: v for k, v in altered.items() if k != "archive_digest"}
+    )
+    with pytest.raises(DeclarationError, match="review_date correspondence"):
+        load_archive(altered)
+    altered = deepcopy(archive)
+    altered["report"]["declaration_digest"] = "sha256:" + "0" * 64
+    altered["report_digest"] = content_digest(altered["report"])
+    altered["archive_digest"] = content_digest(
+        {k: v for k, v in altered.items() if k != "archive_digest"}
+    )
+    with pytest.raises(DeclarationError, match="declaration_digest correspondence"):
+        load_archive(altered)
+    altered = deepcopy(archive)
+    altered["report"]["subject_id"] = "synthetic:other"
+    altered["report_digest"] = content_digest(altered["report"])
+    altered["archive_digest"] = content_digest(
+        {k: v for k, v in altered.items() if k != "archive_digest"}
+    )
+    with pytest.raises(DeclarationError, match="subject_id correspondence"):
+        load_archive(altered)
+
+
 @pytest.mark.parametrize("negative", [False, True])
 def test_integer_tokens_beyond_the_host_digit_limit_remain_exact(negative):
     limit = getattr(sys, "get_int_max_str_digits", lambda: None)()
