@@ -1,4 +1,4 @@
-"""Iron 0.1.0: documented recovery, not recovery certification."""
+"""Iron 0.2.1: documented recovery, not recovery certification."""
 
 from .core import (
     __version__,

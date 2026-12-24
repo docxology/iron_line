@@ -922,6 +922,12 @@ def load_archive(value):
         raise DeclarationError("archive content identity mismatch")
     # Validate the complete supported report shape without substituting a replay.
     _validate_report_shape(value["report"])
+    if value["review_date"] != value["report"]["review_date"]:
+        raise DeclarationError("archive review_date correspondence mismatch")
+    if value["declaration_digest"] != value["report"]["declaration_digest"]:
+        raise DeclarationError("archive declaration_digest correspondence mismatch")
+    if value["report"]["subject_id"] != value["declaration"]["subject_id"]:
+        raise DeclarationError("archive subject_id correspondence mismatch")
     if value["intake"] != value["report"]["intake"]:
         raise DeclarationError("archive intake correspondence mismatch")
     return value
