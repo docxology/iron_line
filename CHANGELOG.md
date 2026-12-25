@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.2 · 2026-12-24
+
+- Prepare the 0.2.2 source candidate. The December 10, 2026 working paper
+  edition and its DOI `10.5281/zenodo.25069693` remain version 0.2.1; no new
+  DOI is claimed, and the candidate does not attribute that edition DOI to
+  0.2.2.
+- Verify archive declaration scenario/exercise rows correspond to retained
+  intake raw rows in `load_archive`, in addition to the existing declaration,
+  report and metadata correspondence checks.
+- Correct the shipped NOTICE for 0.2.2 while retaining the recorded 0.2.1
+  working-paper edition DOI, series concept DOI, and historical release tags.
+- Lock down CI with reviewed commit-SHA action pins, locked uv installs,
+  `python -m build --no-isolation`, a wheel/sdist reproducibility check, and a
+  no-skip guard for real-renderer figure tests.
+- Pin `setuptools==84.2.1` in build-system and development requirements, ship
+  PEP 561 `py.typed`, annotate public core/CLI/figure entry points, and check
+  installed-wheel typing and distribution package data.
+- Track deterministic disclosure-reviewed manuscript SVG plates under
+  `docs/manuscript/figures/` so clean checkouts and source distributions resolve
+  the cover and comparison figure; remove stale builder-owned PNG/provenance
+  files on rebuild and invalidate owned raster claims on failure.
+- Reconcile `data/binding_declaration.json` with the Line Set Iron entry and
+  cite both CI and `scripts/check_distribution.py` in claim-ledger review-date
+  attributions.
+
 ## 0.2.1
 
 - Explain the exercise review through a report-driven cover and readable episode

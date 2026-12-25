@@ -3,6 +3,7 @@ include uv.lock
 recursive-include src *.py
 recursive-include tests *.py
 recursive-include scripts *.py
-recursive-include docs *.md *.yaml *.bib
+recursive-include docs *.md *.yaml *.bib *.svg
 recursive-include data *.json
 recursive-include .github *.yml *.yaml
+include src/iron_line/py.typed

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import Path
 import re
 from xml.etree import ElementTree
 
@@ -205,6 +206,65 @@ def test_rasterization_rejects_mixed_context_before_renderer(tmp_path, monkeypat
         build_png(output, figure_id)
     assert not list(output.glob("*.png"))
     assert not list(output.glob("*.provenance.json"))
+
+
+def test_svg_only_rebuild_invalidates_owned_rasters_and_keeps_caller_files(tmp_path):
+    selected = scenario()
+    output = tmp_path / "figures"
+    first = Declaration(selected.subject_id, (selected,), (exercise(selected),))
+    prior = build_all(output, declaration=first, as_of="2026-10-20")
+    caller_files = {
+        "caller.png": b"caller image",
+        "caller.provenance.json": b'{"caller":true}',
+        "notes.txt": b"caller note",
+    }
+    for name, contents in caller_files.items():
+        (output / name).write_bytes(contents)
+    for entry in prior["figures"]:
+        figure_id = entry["figure_id"]
+        (output / f"{figure_id}.png").write_bytes(b"\x89PNG\r\n\x1a\nstale")
+        (output / f"{figure_id}.provenance.json").write_text("{}", encoding="utf-8")
+    replacement = build_all(
+        output,
+        declaration=Declaration(
+            selected.subject_id, (selected,), (exercise(selected, restore_seconds=2400),)
+        ),
+        as_of="2026-10-20",
+    )
+    for entry in replacement["figures"]:
+        assert entry["format"] == "deterministic SVG"
+        figure_id = entry["figure_id"]
+        assert not (output / f"{figure_id}.png").exists()
+        assert not (output / f"{figure_id}.provenance.json").exists()
+    for name, contents in caller_files.items():
+        assert (output / name).read_bytes() == contents
+    assert json.loads((output / "figure_registry.json").read_text()) == replacement
+
+
+def test_failed_rebuild_invalidates_owned_rasters_and_registry(tmp_path, monkeypatch):
+    selected = scenario()
+    output = tmp_path / "figures"
+    declaration = Declaration(selected.subject_id, (selected,), (exercise(selected),))
+    prior = build_all(output, declaration=declaration, as_of="2026-10-20")
+    for entry in prior["figures"]:
+        figure_id = entry["figure_id"]
+        (output / f"{figure_id}.png").write_bytes(b"\x89PNG\r\n\x1a\nstale")
+        (output / f"{figure_id}.provenance.json").write_text("{}", encoding="utf-8")
+    original_write_text = Path.write_text
+
+    def fail_registry(self, *args, **kwargs):
+        if self.name == "figure_registry.json":
+            raise OSError("simulated registry write failure")
+        return original_write_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", fail_registry)
+    with pytest.raises(OSError, match="simulated registry write failure"):
+        build_all(output, declaration=declaration, as_of="2026-10-20")
+    assert not (output / "figure_registry.json").exists()
+    for entry in prior["figures"]:
+        figure_id = entry["figure_id"]
+        assert not (output / f"{figure_id}.png").exists()
+        assert not (output / f"{figure_id}.provenance.json").exists()
 
 
 def test_rasterization_without_renderer_fails_honestly(tmp_path, monkeypatch):

@@ -19,6 +19,7 @@ def main():
     fixture = parser.parse_args().fixture.resolve(strict=True)
     module = find_spec("iron_line")
     assert module and module.origin and Path(module.origin).resolve().is_relative_to(sys.prefix)
+    assert (Path(module.origin).resolve().parent / "py.typed").is_file()
     cli = shutil.which("iron-line", path=sysconfig.get_path("scripts"))
     assert cli, "the distribution must install the iron-line entry point"
 

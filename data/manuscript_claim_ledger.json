@@ -242,7 +242,7 @@
       "value": 2026,
       "unit": "calendar year",
       "source_path": ".github/workflows/ci.yml",
-      "source": ".github/workflows/ci.yml: native CLI --as-of and figures --as-of declarations",
+      "source": ".github/workflows/ci.yml: figures --as-of declaration; scripts/check_distribution.py: --as-of declarations",
       "source_tier": "claim_ledger",
       "freshness": "active",
       "classification": "specification_not_observed",
@@ -254,7 +254,7 @@
       "value": 10,
       "unit": "month of year",
       "source_path": ".github/workflows/ci.yml",
-      "source": ".github/workflows/ci.yml: native CLI --as-of and figures --as-of declarations",
+      "source": ".github/workflows/ci.yml: figures --as-of declaration; scripts/check_distribution.py: --as-of declarations",
       "source_tier": "claim_ledger",
       "freshness": "active",
       "classification": "specification_not_observed",
@@ -266,7 +266,7 @@
       "value": 20,
       "unit": "day of month",
       "source_path": ".github/workflows/ci.yml",
-      "source": ".github/workflows/ci.yml: native CLI --as-of and figures --as-of declarations",
+      "source": ".github/workflows/ci.yml: figures --as-of declaration; scripts/check_distribution.py: --as-of declarations",
       "source_tier": "claim_ledger",
       "freshness": "active",
       "classification": "specification_not_observed",
@@ -602,14 +602,14 @@
     {
       "claim_id": "native_version",
       "kind": "number",
-      "value": "0.2.1",
+      "value": "0.2.2",
       "unit": "semantic version",
       "source_path": "src/iron_line/core.py",
       "source": "src/iron_line/core.py: __version__",
       "source_tier": "claim_ledger",
       "freshness": "active",
       "classification": "specification_not_observed",
-      "context": "Native version used by the manuscript and package candidate."
+      "context": "Native version 0.2.2 candidate used by the manuscript and package; the December 10, 2026 working paper edition retains version 0.2.1 and DOI 10.5281/zenodo.25069693."
     },
     {
       "claim_id": "envelope_contract",

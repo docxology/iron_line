@@ -2,10 +2,10 @@ paper:
   title: "The Iron Line: Comparing Recorded Recovery Exercises with Declared Targets"
   subtitle: "A Python tool for reading separate exercise records"
   cover:
-    image: "../../output/figures/iron-line-cover.png"
+    image: "figures/iron-line-cover.svg"
     alt: "Worked Iron pipeline. Declare the disruption, limits and outcomes, then compare each applicable episode. The example retains the restoration miss alongside the within-target episode."
-  version: "0.2.1"
-  date: "2026-12-10"
+  version: "0.2.2"
+  date: "2026-12-24"
 authors:
   - name: "Daniel Ari Friedman"
     orcid: "0000-0001-6232-9096"
@@ -25,8 +25,9 @@ render:
     epub: true
 publication:
   doi: "10.5281/zenodo.25069692"
-  version_doi: "10.5281/zenodo.25069693"
-  version_record: "https://zenodo.org/records/25069693"
+  archived_version: "0.2.1"
+  archived_version_doi: "10.5281/zenodo.25069693"
+  doi_status: "10.5281/zenodo.25069693 identifies the December 10, 2026 working paper edition (software 0.2.1); 0.2.2 has no assigned DOI."
 metadata:
   license: "CC-BY-4.0 (prose and artwork), Apache-2.0 (code)"
   status: "Working paper with synthetic examples."

@@ -9,8 +9,9 @@ from enum import Enum
 import hashlib
 import json
 import re
+from typing import Any
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 SCHEMA = "iron.declaration/1.0"
 REPORT_SCHEMA = "iron.report/1.0"
 EVALUATOR = "iron.recorded-target-comparison/1.0"
@@ -205,7 +206,7 @@ def _json_text(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
-def canonical_json(value):
+def canonical_json(value: object) -> str:
     """Canonical UTF-8-safe JSON: sorted keys, no whitespace or float coercion."""
     try:
         _json_value(value)
@@ -214,11 +215,11 @@ def canonical_json(value):
         raise DeclarationError(str(exc)) from exc
 
 
-def content_digest(value):
+def content_digest(value: object) -> str:
     return "sha256:" + hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
 
 
-def strict_loads(text):
+def strict_loads(text: str) -> Any:
     if type(text) is not str:
         raise DeclarationError("strict_loads requires JSON text")
 
@@ -246,7 +247,7 @@ def strict_loads(text):
     return result
 
 
-def registry_data(registry=IRON_REQUIREMENTS):
+def registry_data(registry: tuple[Requirement, ...] = IRON_REQUIREMENTS) -> list[dict[str, Any]]:
     if (
         type(registry) is not tuple
         or not registry
@@ -259,7 +260,7 @@ def registry_data(registry=IRON_REQUIREMENTS):
     ]
 
 
-def registry_digest(registry=IRON_REQUIREMENTS):
+def registry_digest(registry: tuple[Requirement, ...] = IRON_REQUIREMENTS) -> str:
     return content_digest(registry_data(registry))
 
 
@@ -299,7 +300,7 @@ class Scenario:
         _strings(self.required_outcomes, "required_outcomes", nonempty=True)
         _strings(self.source_refs, "source_refs")
 
-    def canonical(self):
+    def canonical(self) -> dict[str, Any]:
         return {
             "subject_id": self.subject_id,
             "scenario_id": self.scenario_id,
@@ -317,7 +318,7 @@ class Scenario:
         }
 
     @property
-    def digest(self):
+    def digest(self) -> str:
         return content_digest(self.canonical())
 
 
@@ -333,7 +334,7 @@ class OutcomeResult:
             raise DeclarationError("typed outcome enum and reference tuple required")
         _strings(self.source_refs, "source_refs")
 
-    def canonical(self):
+    def canonical(self) -> dict[str, Any]:
         return {
             "outcome_id": self.outcome_id,
             "result": self.result.value,
@@ -375,7 +376,7 @@ class Exercise:
             raise DeclarationError("typed source_refs must be a tuple")
         _strings(self.source_refs, "source_refs")
 
-    def canonical(self):
+    def canonical(self) -> dict[str, Any]:
         return {
             "exercise_id": self.exercise_id,
             "scenario_id": self.scenario_id,
@@ -408,7 +409,7 @@ class Declaration:
         ):
             raise DeclarationError("exercises must be a tuple of Exercise")
 
-    def canonical(self):
+    def canonical(self) -> dict[str, Any]:
         return {
             "schema_version": SCHEMA,
             "subject_id": self.subject_id,
@@ -447,7 +448,7 @@ EXERCISE_FIELDS = (
 )
 
 
-def scenario_from_data(row):
+def scenario_from_data(row: Any) -> Scenario:
     _shape(row, SCENARIO_FIELDS, "scenario")
     return Scenario(
         **{
@@ -460,7 +461,7 @@ def scenario_from_data(row):
     )
 
 
-def exercise_from_data(row):
+def exercise_from_data(row: Any) -> Exercise:
     _shape(row, EXERCISE_FIELDS, "exercise")
     if type(row["outcomes"]) is not list:
         raise DeclarationError("outcomes: array required")
@@ -614,9 +615,11 @@ def _episode(scenario, exercise, as_of, blocking):
     }
 
 
-def read_recovery(declaration, *, as_of):
+def read_recovery(
+    declaration: Declaration | dict[str, Any], *, as_of: date | str
+) -> dict[str, Any]:
     """Evaluate all episodes independently at an explicit calendar date."""
-    as_of = _date(as_of, "as_of")
+    review_date = _date(as_of, "as_of")
     data = _declaration_data(declaration)
     scenarios, scenario_intake = _intake(data["scenarios"], scenario_from_data, "scenario")
     exercises, exercise_intake = _intake(data["exercises"], exercise_from_data, "exercise")
@@ -650,7 +653,7 @@ def read_recovery(declaration, *, as_of):
         for exercise_index, exercise in enumerate(exercises):
             if exercise is not None and exercise.scenario_id == scenario.scenario_id:
                 referenced.add(exercise_index)
-                episodes.append(_episode(scenario, exercise, as_of, blocked))
+                episodes.append(_episode(scenario, exercise, review_date, blocked))
         applicable = [e["exercise_id"] for e in episodes if e["applicable"]]
         readings.append(
             {
@@ -677,7 +680,7 @@ def read_recovery(declaration, *, as_of):
         "registry_version": __version__,
         "registry_digest": registry_digest(),
         "subject_id": data["subject_id"],
-        "review_date": as_of.isoformat(),
+        "review_date": review_date.isoformat(),
         "declaration_digest": content_digest(data),
         "read_state": (
             Status.IRON_NO_SCENARIOS
@@ -702,7 +705,7 @@ def read_recovery(declaration, *, as_of):
     }
 
 
-def effective_policy():
+def effective_policy() -> dict[str, Any]:
     return {
         "native_version": __version__,
         "declaration_schema": SCHEMA,
@@ -722,7 +725,9 @@ def effective_policy():
     }
 
 
-def archive_recovery(declaration, *, as_of):
+def archive_recovery(
+    declaration: Declaration | dict[str, Any], *, as_of: date | str
+) -> dict[str, Any]:
     data = _declaration_data(declaration)
     report = read_recovery(data, as_of=as_of)
     body = {
@@ -887,13 +892,13 @@ def _validate_report_shape(report):
         _status(item["status"])
 
 
-def load_archive(value):
+def load_archive(value: str | dict[str, Any]) -> dict[str, Any]:
     """Validate container and hashes, but do not silently replay or trust truth."""
     if type(value) is str:
         value = strict_loads(value)
-    value = strict_loads(canonical_json(value))
+    archive: Any = strict_loads(canonical_json(value))
     _shape(
-        value,
+        archive,
         (
             "schema_version",
             "policy",
@@ -907,33 +912,40 @@ def load_archive(value):
         ),
         "archive",
     )
-    if value["schema_version"] != "iron.archive/1.0" or value["policy"] != effective_policy():
+    if archive["schema_version"] != "iron.archive/1.0" or archive["policy"] != effective_policy():
         raise DeclarationError("incompatible producing contract")
-    _date(value["review_date"], "review_date")
-    _declaration_data(value["declaration"])
-    if type(value["intake"]) is not list or type(value["report"]) is not dict:
+    _date(archive["review_date"], "review_date")
+    _declaration_data(archive["declaration"])
+    if type(archive["intake"]) is not list or type(archive["report"]) is not dict:
         raise DeclarationError("invalid archive intake/report shape")
-    body = {k: v for k, v in value.items() if k != "archive_digest"}
+    body = {k: v for k, v in archive.items() if k != "archive_digest"}
     if (
-        value["archive_digest"] != content_digest(body)
-        or value["declaration_digest"] != content_digest(value["declaration"])
-        or value["report_digest"] != content_digest(value["report"])
+        archive["archive_digest"] != content_digest(body)
+        or archive["declaration_digest"] != content_digest(archive["declaration"])
+        or archive["report_digest"] != content_digest(archive["report"])
     ):
         raise DeclarationError("archive content identity mismatch")
     # Validate the complete supported report shape without substituting a replay.
-    _validate_report_shape(value["report"])
-    if value["review_date"] != value["report"]["review_date"]:
+    _validate_report_shape(archive["report"])
+    if archive["review_date"] != archive["report"]["review_date"]:
         raise DeclarationError("archive review_date correspondence mismatch")
-    if value["declaration_digest"] != value["report"]["declaration_digest"]:
+    if archive["declaration_digest"] != archive["report"]["declaration_digest"]:
         raise DeclarationError("archive declaration_digest correspondence mismatch")
-    if value["report"]["subject_id"] != value["declaration"]["subject_id"]:
+    if archive["report"]["subject_id"] != archive["declaration"]["subject_id"]:
         raise DeclarationError("archive subject_id correspondence mismatch")
-    if value["intake"] != value["report"]["intake"]:
+    if archive["intake"] != archive["report"]["intake"]:
         raise DeclarationError("archive intake correspondence mismatch")
-    return value
+    scenario_rows = [item["raw"] for item in archive["intake"] if item["kind"] == "scenario"]
+    exercise_rows = [item["raw"] for item in archive["intake"] if item["kind"] == "exercise"]
+    if (
+        scenario_rows != archive["declaration"]["scenarios"]
+        or exercise_rows != archive["declaration"]["exercises"]
+    ):
+        raise DeclarationError("archive declaration/intake correspondence mismatch")
+    return archive
 
 
-def replay_archive(value):
+def replay_archive(value: str | dict[str, Any]) -> dict[str, Any]:
     archive = load_archive(value)
     expected = archive_recovery(archive["declaration"], as_of=archive["review_date"])
     if canonical_json(archive) != canonical_json(expected):
@@ -941,7 +953,11 @@ def replay_archive(value):
     return expected["report"]
 
 
-def report_envelope(report, *, source_snapshot_refs=()):
+def report_envelope(
+    report: dict[str, Any],
+    *,
+    source_snapshot_refs: tuple[str, ...] | list[str] = (),
+) -> dict[str, Any]:
     """Export a detached complete report reproduced under this native contract."""
     if type(report) is not dict:
         raise DeclarationError("report must be a complete native report")
