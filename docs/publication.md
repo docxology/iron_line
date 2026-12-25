@@ -89,11 +89,13 @@ receipts with their respective source identities.
 | [v0.1.0](https://github.com/docxology/iron_line/releases/tag/v0.1.0) | November 9, 2026 at 03:12:35 | `b4f1a200e3d511fd144dbfb18ece05c8df10f29b` | 0 |
 | [v0.2.0](https://github.com/docxology/iron_line/releases/tag/v0.2.0) | November 11, 2026 at 03:26:34 | `caca17e9f7a67bafe4cf7acc798a5a558365d159` | 0 |
 | [v0.2.1](https://github.com/docxology/iron_line/releases/tag/v0.2.1) | December 10, 2026 at 20:39:54 | `2bebc84a924c2c759c65e9b3a7502cae77b20b7d` | 13 |
+| [v0.2.2](https://github.com/docxology/iron_line/releases/tag/v0.2.2) | December 25, 2026 at 04:23:44 | `d638fe4759cf836cfc1c828d6f1199dd69ac035f` | 13 |
 
 The v0.1.0 and v0.2.0 releases were issued while the repository was private;
-v0.2.1 is the public December 10, 2026 edition. Use the archived release notes
-for their changes and qualification, and the exact producing version when
-replaying a historical archive.
+v0.2.1 is the public December 10, 2026 edition. v0.2.2 is the corrective patch
+release that ships the corrected `NOTICE` and archive correspondence checks.
+Use the archived release notes for their changes and qualification, and the
+exact producing version when replaying a historical archive.
 
 The December 10, 2026 working paper edition uses software release
 [tag v0.2.1](https://github.com/docxology/iron_line/releases/tag/v0.2.1); GitHub
@@ -101,9 +103,9 @@ records the publication timestamp and downloadable assets for that tag. Its
 [edition DOI](https://doi.org/10.5281/zenodo.25069693) identifies the
 [version record](https://zenodo.org/records/25069693), and its
 [concept DOI](https://doi.org/10.5281/zenodo.25069692) identifies the series.
-Source candidate **0.2.2** is dated December 24, 2026 and is not a published
-release; it has no assigned DOI, and the recorded edition DOI remains
-`10.5281/zenodo.25069693` for the December 10, 2026 working paper and v0.2.1.
+Software release **v0.2.2** is dated December 24, 2026; it has no assigned
+DOI, and the recorded edition DOI remains `10.5281/zenodo.25069693` for the
+December 10, 2026 working paper and v0.2.1.
 Daniel Ari Friedman is the author and lists Active Inference Institute as his
 affiliation. Authored prose and artwork carry CC BY 4.0 under
 [LICENSE-CONTENT](../LICENSE-CONTENT). Code carries Apache-2.0 under
