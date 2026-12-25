@@ -23,10 +23,11 @@ Native verification recipes:
 
 ```sh
 .venv/bin/python -m pytest
-.venv/bin/python -m build
+.venv/bin/python -m build --no-isolation
+.venv/bin/python scripts/check_build_reproducibility.py
 .venv/bin/python -m pip install --force-reinstall --no-deps dist/*.whl
 .venv/bin/iron-line --version
 .venv/bin/python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --png
 ```
 
-These commands are reproducible instructions, not receipts. The genuine `uv.lock` resolves the optional development tools; `uv sync --locked --extra dev` installs them without runtime dependencies. Synthetic report/archive/replay/envelope outputs and real librsvg figures live under the ignored `output/` directory. Qualification receipts are private; neither generated examples nor local gates establish observed recovery, hosted CI, rendered manuscripts, or publication.
+These commands are reproducible instructions, not receipts. The development extra pins `setuptools==84.2.1` for `--no-isolation` builds, and the genuine `uv.lock` resolves the optional development tools; `uv sync --locked --extra dev` installs them without runtime dependencies. Synthetic report/archive/replay/envelope outputs and real librsvg figures live under the ignored `output/` directory; tracked clean-checkout manuscript SVG plates live under `docs/manuscript/figures/`. Qualification receipts are private; neither generated examples nor local gates establish observed recovery, hosted CI, rendered manuscripts, or publication.

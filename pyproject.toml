@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "iron_line"
-version = "0.2.1"
+version = "0.2.2"
 description = "Scenario-bound documented recovery and recorded exercise-target comparisons"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,10 +27,13 @@ dependencies = []
 iron-line = "iron_line.cli:main"
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "pytest>=8.3", "pytest-cov>=6", "ruff>=0.9", "mypy>=1.15"]
+dev = ["build>=1.2", "pytest>=8.3", "pytest-cov>=6", "ruff>=0.9", "mypy>=1.15", "setuptools==84.2.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+iron_line = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

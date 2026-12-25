@@ -11,9 +11,9 @@ Run `iron-line report data/examples/recovery.json --as-of 2026-10-20` from the c
 
 The earlier record, `episode-slow`, retains `IRON_TARGET_MISSED` because of the restoration time. Its gap meets the limit. The later record, `episode-later-within`, has `IRON_WITHIN_DECLARED_TARGETS` because both measurements meet their declared limits and the required outcomes are recorded met. The scenario lists both episodes with `IRON_EPISODES_RECORDED`. The bundled example and installed-distribution check use the same fixture and review date. These values describe a synthetic declaration.
 
-![Recorded restoration and recovery-point comparisons. The earlier episode exceeds the restoration limit by 600 seconds. Both gaps are 300 seconds below the limit, and the later episode meets both limits.](../../output/figures/iron-episode-comparisons.png){#fig:iron-episode-comparisons}
+![Recorded restoration and recovery-point comparisons. The earlier episode exceeds the restoration limit by 600 seconds. Both gaps are 300 seconds below the limit, and the later episode meets both limits.](figures/iron-episode-comparisons.svg){#fig:iron-episode-comparisons}
 
-The figure builder reads the same evaluator output. Its registry binds the comparison plate and the cover pipeline to the complete native report. See the publication guide for raster reproduction.
+The figure builder reads the same evaluator output. Its registry binds the comparison plate and the cover pipeline to the complete native report. The disclosure-reviewed SVG plate is tracked under `docs/manuscript/figures` so a clean checkout resolves the figure without running the builder. See the publication guide for raster reproduction.
 
 ## Decision boundaries
 

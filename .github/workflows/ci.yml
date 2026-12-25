@@ -13,9 +13,11 @@ jobs:
       matrix:
         python: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v9.0.0
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: "0.14.0"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
@@ -27,11 +29,17 @@ jobs:
         run: uv lock --check
       - name: Sync locked development environment
         run: uv sync --locked --extra dev --python "${{ matrix.python }}"
-      - run: uv run --no-sync python -m build
-      - run: uv run --no-sync python -m ruff check src tests scripts
-      - run: uv run --no-sync python -m ruff format --check src tests scripts
-      - run: uv run --no-sync python -m mypy src/iron_line
-      - run: uv run --no-sync python -m pytest
+      - name: Build native distributions
+        run: uv run --no-sync python -m build --no-isolation
+      - name: Verify reproducible build contents
+        if: matrix.python == '3.10'
+        run: uv run --no-sync python scripts/check_build_reproducibility.py
+      - name: Run native source gates
+        run: |
+          uv run --no-sync python -m ruff check src tests scripts
+          uv run --no-sync python -m ruff format --check src tests scripts
+          uv run --no-sync python -m mypy src/iron_line
+          uv run --no-sync python -m pytest
       - name: Check independently installed distributions
         run: |
           python -m venv "$RUNNER_TEMP/iron-wheel"
@@ -40,18 +48,29 @@ jobs:
           python -m venv "$RUNNER_TEMP/iron-sdist"
           "$RUNNER_TEMP/iron-sdist/bin/python" -m pip install --no-deps dist/*.tar.gz
           "$RUNNER_TEMP/iron-sdist/bin/python" -I scripts/check_distribution.py data/examples/recovery.json
+      - name: Check installed wheel type information
+        if: matrix.python == '3.10'
+        run: uv run --no-sync python -m mypy --python-executable "$RUNNER_TEMP/iron-wheel/bin/python" scripts/check_typing.py
   figures:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v9.0.0
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: "0.14.0"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.10'
-      - name: Install real renderer and native package
+      - name: Install real renderer
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin fonts-dejavu-core
-          uv sync --locked --python 3.10
+          rsvg-convert --version
+      - name: Sync locked development environment
+        run: uv sync --locked --extra dev --python 3.10
+      - name: Run real-renderer figure tests
+        run: |
+          uv run --no-sync python -m pytest --no-cov --junitxml="$RUNNER_TEMP/figure-junit.xml" tests/test_figures.py
+          uv run --no-sync python -c "import os, sys, xml.etree.ElementTree as ET; skipped = ET.parse(os.path.join(os.environ['RUNNER_TEMP'], 'figure-junit.xml')).getroot().findall('.//skipped'); sys.exit('real-renderer figure tests were skipped' if skipped else 0)"
       - name: Build native plates with renderer provenance
         run: uv run --no-sync python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --output-dir output/figures --png

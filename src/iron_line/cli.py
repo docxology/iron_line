@@ -1,5 +1,7 @@
 """Thin strict-JSON CLI; findings are data, not exit-code certification."""
 
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 import sys
@@ -16,7 +18,7 @@ from . import (
 )
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="iron-line",
         description="Compare every recorded recovery episode with its declared scenario and targets.",

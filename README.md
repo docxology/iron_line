@@ -47,11 +47,11 @@ A complete typed Silver recovery-rehearsal attachment or Blue verification attac
 - [Documentation index](docs/README.md), [manuscript](docs/manuscript/README.md), [rendering and publication](docs/publication.md)
 - [Changelog](CHANGELOG.md), [citation](CITATION.cff)
 
-Native SVGs are deterministic projections of the complete report. PNGs use real librsvg rendering with source/output/renderer/environment provenance. Generated examples and plates are under `output/`. Reproduce them using the [native recipes](docs/publication.md). The December 10,
+Native SVGs are deterministic projections of the complete report. PNGs use real librsvg rendering with source/output/renderer/environment provenance. Generated examples and plates are under `output/`; clean-checkout manuscript SVGs are tracked under `docs/manuscript/figures/`. Reproduce them using the [native recipes](docs/publication.md). Source candidate **0.2.2** is dated December 24, 2026 and has no assigned DOI. The December 10,
 2026 working paper for software **0.2.1** has an
 [edition DOI](https://doi.org/10.5281/zenodo.25069693) and a
 [concept DOI](https://doi.org/10.5281/zenodo.25069692) for the publication series.
-The [software release uses tag v0.2.1](https://github.com/docxology/iron_line/releases/tag/v0.2.1).
+The [published software release uses tag v0.2.1](https://github.com/docxology/iron_line/releases/tag/v0.2.1).
 See the [publication guide](docs/publication.md#source-and-release-history) for
 the earlier GitHub releases, dates, and source revisions.
 

@@ -1,4 +1,4 @@
-The Iron Line 0.2.1
+The Iron Line 0.2.2
 Copyright 2026 Daniel Ari Friedman
 ORCID: 0000-0001-6232-9096
 Active Inference Institute
@@ -7,4 +7,4 @@ Contact: daniel@activeinference.institute
 Code is licensed under Apache License 2.0 (LICENSE).
 Authored prose and manuscript text are licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0): https://creativecommons.org/licenses/by/4.0/ and https://creativecommons.org/licenses/by/4.0/legalcode . Attribution, license notice and indication of modifications are required under that license. Referenced works retain their own rights and attribution; their inclusion does not imply endorsement.
 
-Recorded publication identities for version 0.2.1 are the December 10, 2026 working paper edition DOI 10.5281/zenodo.25069693, the series concept DOI 10.5281/zenodo.25069692, and the software release tag v0.2.1. No PyPI publication, authenticated recovery exercise, NIST compliance or future recovery performance is claimed.
+Recorded publication identities are the December 10, 2026 working paper edition DOI 10.5281/zenodo.25069693 for software version 0.2.1, the series concept DOI 10.5281/zenodo.25069692, and the software release tags v0.1.0, v0.2.0 and v0.2.1. The 0.2.2 source candidate has no assigned DOI. No PyPI publication, authenticated recovery exercise, NIST compliance or future recovery performance is claimed.

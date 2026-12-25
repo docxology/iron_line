@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Iterable
+from datetime import date
 import hashlib
 from html import escape
 import json
@@ -13,6 +15,7 @@ import platform
 import shutil
 import subprocess
 import textwrap
+from typing import Any
 
 from . import (
     __version__,
@@ -236,20 +239,32 @@ def _figure_projection(report):
     return manifest, sources
 
 
-def build_all(output_dir, *, declaration, as_of):
+def _invalidate_rasters(output_dir: Path, figure_ids: Iterable[str]) -> None:
+    (output_dir / FIGURE_REGISTRY_JSON).unlink(missing_ok=True)
+    for figure_id in figure_ids:
+        for suffix in (".png", ".provenance.json"):
+            (output_dir / (figure_id + suffix)).unlink(missing_ok=True)
+
+
+def build_all(output_dir: str | Path, *, declaration: Any, as_of: date | str) -> dict[str, Any]:
     """Build plates from the complete evaluated report, not independently computed examples."""
     report = read_recovery(declaration, as_of=as_of)
     manifest, sources = _figure_projection(report)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    for figure_id, source in sources.items():
-        (output_dir / f"{figure_id}.svg").write_text(source, encoding="utf-8")
-    (output_dir / "iron-figure-report.json").write_text(
-        canonical_json(report) + "\n", encoding="utf-8"
-    )
-    (output_dir / FIGURE_REGISTRY_JSON).write_text(
-        canonical_json(manifest) + "\n", encoding="utf-8"
-    )
+    _invalidate_rasters(output_dir, sources)
+    try:
+        for figure_id, source in sources.items():
+            (output_dir / f"{figure_id}.svg").write_text(source, encoding="utf-8")
+        (output_dir / "iron-figure-report.json").write_text(
+            canonical_json(report) + "\n", encoding="utf-8"
+        )
+        (output_dir / FIGURE_REGISTRY_JSON).write_text(
+            canonical_json(manifest) + "\n", encoding="utf-8"
+        )
+    except BaseException:
+        _invalidate_rasters(output_dir, sources)
+        raise
     return manifest
 
 
@@ -291,7 +306,7 @@ def _validate_figure_set(output_dir, manifest):
         raise ValueError("figure registry differs from native report projection")
 
 
-def build_png(output_dir, figure_id):
+def build_png(output_dir: str | Path, figure_id: str) -> Path:
     output_dir = Path(output_dir)
     manifest_path = output_dir / FIGURE_REGISTRY_JSON
     manifest = strict_loads(manifest_path.read_text(encoding="utf-8"))
@@ -361,11 +376,11 @@ def build_png(output_dir, figure_id):
     return png
 
 
-def build_cover_png(output_dir):
+def build_cover_png(output_dir: str | Path) -> Path:
     return build_png(output_dir, COVER_ID)
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Build all native Iron plates; no measurement or provenance invented."
     )

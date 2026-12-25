@@ -159,6 +159,27 @@ def test_archive_intake_requires_exact_correspondence():
         load_archive(altered)
 
 
+@pytest.mark.parametrize("kind", ["scenario", "exercise"])
+def test_archive_declaration_rows_must_match_intake_raw(kind):
+    selected = scenario()
+    archive = archive_recovery(
+        Declaration(selected.subject_id, (selected,), (exercise(selected),)), as_of="2026-10-20"
+    )
+    altered = deepcopy(archive)
+    if kind == "scenario":
+        altered["declaration"]["scenarios"][0]["max_restore_seconds"] = 1
+    else:
+        altered["declaration"]["exercises"][0]["restore_seconds"] = 1
+    altered["declaration_digest"] = content_digest(altered["declaration"])
+    altered["report"]["declaration_digest"] = altered["declaration_digest"]
+    altered["report_digest"] = content_digest(altered["report"])
+    altered["archive_digest"] = content_digest(
+        {k: v for k, v in altered.items() if k != "archive_digest"}
+    )
+    with pytest.raises(DeclarationError, match="declaration/intake correspondence"):
+        load_archive(altered)
+
+
 def test_archive_metadata_requires_exact_correspondence():
     selected = scenario()
     archive = archive_recovery(
