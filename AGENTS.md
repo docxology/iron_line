@@ -1,6 +1,6 @@
 # Iron source boundaries
 
-This private package owns only scenario-bound recorded recovery comparisons. Read README.md, docs/api.md, docs/schema.md, docs/archive.md and docs/nonclaims.md before changing semantics. Keep one evaluator in core.py; CLI/figures/archive/replay/envelope project it. Standard-library-only runtime, Python >=3.10, no sibling or infrastructure imports.
+This package owns only scenario-bound recorded recovery comparisons. Read README.md, docs/api.md, docs/schema.md, docs/archive.md and docs/nonclaims.md before changing semantics. Keep one evaluator in core.py; CLI/figures/archive/replay/envelope project it. Standard-library-only runtime, Python >=3.10, no sibling or infrastructure imports.
 
 Retain every input row and contrary episode. Never choose a best run, combine episode metrics, infer missing values as zero, weaken strict JSON, create READY/RESILIENT aggregation, grant permission or offset Red/Violet boundaries. Scenario canonical identity includes all targets, required outcomes, acceptable condition and subject. Every exported enum member must start IRON_; update the explicit binding vocabulary for every public root Enum class.
 

@@ -11,6 +11,7 @@ jobs:
         python: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v9
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -19,13 +20,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin fonts-dejavu-core
-      - run: python -m pip install --upgrade pip build pytest pytest-cov ruff mypy
-      - run: python -m build
-      - run: python -m pip install --no-deps -e .
-      - run: python -m ruff check src tests scripts
-      - run: python -m ruff format --check src tests scripts
-      - run: python -m mypy src/iron_line
-      - run: python -m pytest
+      - name: Verify locked development environment
+        run: uv lock --check
+      - name: Sync locked development environment
+        run: uv sync --locked --extra dev --python "${{ matrix.python }}"
+      - run: uv run --no-sync python -m build
+      - run: uv run --no-sync python -m ruff check src tests scripts
+      - run: uv run --no-sync python -m ruff format --check src tests scripts
+      - run: uv run --no-sync python -m mypy src/iron_line
+      - run: uv run --no-sync python -m pytest
       - name: Check independently installed distributions
         run: |
           python -m venv "$RUNNER_TEMP/iron-wheel"
@@ -38,6 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v9
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
@@ -45,6 +49,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin fonts-dejavu-core
-          python -m pip install .
+          uv sync --locked --python 3.10
       - name: Build native plates with renderer provenance
-        run: python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --output-dir output/figures --png
+        run: uv run --no-sync python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --output-dir output/figures --png
