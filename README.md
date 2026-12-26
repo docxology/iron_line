@@ -57,3 +57,6 @@ See the [publication guide](docs/publication.md#source-and-release-history) for
 the earlier GitHub releases, dates, and source revisions.
 
 Daniel Ari Friedman · ORCID [0000-0001-6232-9096](https://orcid.org/0000-0001-6232-9096) · Active Inference Institute · daniel@activeinference.institute. Code is Apache-2.0. Authored prose and artwork are CC BY 4.0.
+## Tests, license, and citation
+
+Run the test suite with `uv run --no-sync python -m pytest`; CI runs lint, format, mypy, tests, build reproducibility, and figure checks via `.github/workflows/ci.yml`. Code is Apache-2.0 and prose/artwork is CC-BY-4.0 ([`LICENSE`](LICENSE), [`LICENSE-CONTENT`](LICENSE-CONTENT)); citation metadata is in [`CITATION.cff`](CITATION.cff).

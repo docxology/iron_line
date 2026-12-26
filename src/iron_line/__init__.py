@@ -61,3 +61,5 @@ __all__ = [
     "scenario_from_data",
     "strict_loads",
 ]
+
+__version__ = "0.2.2"

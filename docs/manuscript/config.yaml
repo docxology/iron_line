@@ -33,3 +33,11 @@ metadata:
   status: "Working paper with synthetic examples."
   geometry: "left=0.7in,right=0.7in,top=0.7in,bottom=0.7in"
   language: "en-US"
+files:
+  - 00-abstract.md
+  - 01-introduction.md
+  - 02-method.md
+  - 03-examples.md
+  - 04-custody-and-limits.md
+  - 05-conclusion.md
+  - 99-references.md
