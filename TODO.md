@@ -1,24 +1,36 @@
 # TODO
 
-## Active — issue #9 candidate 0.2.2 (2026-12-24)
+## Status — v0.2.2 released (2026-12-25)
 
-- [ ] Regenerate `uv.lock` after the pinned `setuptools==84.2.1` and 0.2.2
-  metadata changes (`uv lock`, then `uv lock --check`).
-- [ ] Run the native source gates, real-renderer figure tests, reproducibility
-  check, independent wheel/sdist consumers and wheel typing check recorded in
-  `docs/publication.md`.
-- [ ] Refresh local `output/figures` PNG/provenance artifacts and rendered
-  manuscript under the separate custody workflow.
-- [ ] Complete owner-authorized release review, tag/GitHub release staging and
-  manual Zenodo handling; 0.2.2 has no assigned DOI and these source edits
-  publish nothing.
+v0.2.2 is published: the `v0.2.2` Git tag is present at commit
+`d638fe4759cf836cfc1c828d6f1199dd69ac035f`, and
+[docs/publication.md](docs/publication.md#source-and-release-history) records the
+GitHub release on December 25, 2026 at 04:23:44 UTC with 13 uploaded assets.
+The release note is dated 2026-12-24. v0.2.2 has no assigned DOI; the December
+10, 2026 working-paper edition DOI `10.5281/zenodo.25069693` remains attached to
+software 0.2.1 and is not attributed to 0.2.2.
 
-Packaging and figure surfaces now carry SHA-pinned GitHub Actions, locked uv
-sync, `python -m build --no-isolation`, a wheel/sdist reproducibility check,
-PEP 561 `py.typed` with a wheel typing check, no-skip real-renderer figure
-tests, tracked clean-checkout manuscript SVG plates, stale raster cleanup,
-archive declaration/intake correspondence, reconciled Line Set binding fields
-and corrected claim-ledger attribution.
+The issue #9 candidate checklist is no longer active:
+
+- [x] Refresh `uv.lock` after the pinned `setuptools==84.2.1` and 0.2.2
+  metadata changes (`uv lock --check` passes).
+- [x] Land the packaging and figure work recorded in `CHANGELOG.md` for 0.2.2:
+  SHA-pinned GitHub Actions, locked uv sync, `python -m build --no-isolation`,
+  wheel/sdist reproducibility check, PEP 561 `py.typed` with a wheel typing
+  check, no-skip real-renderer figure tests, tracked clean-checkout manuscript
+  SVG plates, stale raster cleanup, archive declaration/intake correspondence,
+  reconciled Line Set binding fields, and corrected claim-ledger attribution.
+- [x] Complete release review, tag, GitHub release publication, and DOI handling
+  recorded in [docs/publication.md](docs/publication.md) and
+  [docs/releases/v0.2.2.md](docs/releases/v0.2.2.md); no new DOI is assigned and
+  no Zenodo deposit is claimed for 0.2.2.
+- [ ] Local-only publication preparation artifacts (`output/figures`
+  PNG/provenance and the rendered manuscript) remain untracked and must be
+  regenerated under the separate custody workflow; they are not part of the
+  release tag.
+
+Repository-standard documentation added after the release is tracked under
+`CHANGELOG.md` `[Unreleased]`.
 
 ## History — Workflowz review — 2026-11-10
 

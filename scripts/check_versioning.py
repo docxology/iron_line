@@ -2,67 +2,34 @@
 """Check version consistency across pyproject.toml, package __version__, CITATION.cff and CHANGELOG.md."""
 
 from __future__ import annotations
-import re
-import tomllib
+
+import argparse
+import sys
 from pathlib import Path
 
-VERSION_PATTERN = re.compile(
-    r"^(?:\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?|\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$"
-)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from _docxology_standard.versioning import check_versioning  # noqa: E402
 
 
-def main() -> int:
-    root = Path(".").resolve()
-    ok = True
-    version = None
-    pp = root / "pyproject.toml"
-    if pp.is_file():
-        try:
-            version = (
-                tomllib.loads(pp.read_text(encoding="utf-8")).get("project", {}).get("version")
-            )
-        except Exception as e:
-            print(f"FAIL pyproject parse: {e}")
-            ok = False
-    if not isinstance(version, str) or not VERSION_PATTERN.match(version):
-        print(f"FAIL pyproject version invalid: {version!r}")
-        ok = False
-    else:
-        print(f"PASS pyproject version: {version}")
-    src = root / "src"
-    if src.is_dir():
-        for p in sorted(src.glob("*/__init__.py")):
-            m = re.search(
-                r'^__version__\s*=\s*["\']([^"\']+)["\']', p.read_text(encoding="utf-8"), re.M
-            )
-            if m and m.group(1) != version:
-                print(f"FAIL {p.relative_to(root)} __version__ {m.group(1)!r} != {version!r}")
-                ok = False
-            elif m:
-                print(f"PASS {p.relative_to(root)} __version__: {m.group(1)}")
-    cit = root / "CITATION.cff"
-    if cit.is_file():
-        m = re.search(r'^version:\s*["\']?([^"\'\s#]+)', cit.read_text(encoding="utf-8"), re.M)
-        cv = m.group(1) if m else None
-        if cv != version:
-            print(f"FAIL CITATION.cff version {cv!r} != {version!r}")
-            ok = False
-        else:
-            print(f"PASS CITATION.cff version: {cv}")
-    ch = root / "CHANGELOG.md"
-    if ch.is_file():
-        vs = [
-            m.group(1).strip()
-            for m in re.finditer(r"^##\s+\[?([^\]\s]+)\]?", ch.read_text(encoding="utf-8"), re.M)
-            if m.group(1).strip().lower() != "unreleased"
-        ]
-        newest = vs[0] if vs else None
-        if newest != version:
-            print(f"FAIL CHANGELOG newest {newest!r} != {version!r}")
-            ok = False
-        else:
-            print(f"PASS CHANGELOG newest: {newest}")
-    return 0 if ok else 1
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--root", type=Path, default=Path("."), help="repository root (default: current directory)"
+    )
+    parser.add_argument(
+        "--package", default=None, help="package name under src/ (auto-detected when omitted)"
+    )
+    args = parser.parse_args(argv)
+    result = check_versioning(args.root, args.package)
+    for item in result["checks"]:  # type: ignore[index]
+        mark = {"pass": "PASS", "fail": "FAIL", "warn": "WARN"}.get(
+            item["status"], item["status"].upper()
+        )
+        print(f"[{mark}] {item['check']}: {item['detail']}")
+    print(f"version={result['version']} package={result['package']} ok={result['ok']}")
+    return 0 if result["ok"] else 1
 
 
 if __name__ == "__main__":

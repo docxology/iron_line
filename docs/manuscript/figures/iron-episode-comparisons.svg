@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="959" viewBox="0 0 1200 959" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1021" viewBox="0 0 1200 1021" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
 <title id="title">Recorded recovery episodes</title><desc id="desc">Compare each measured value with its limit in seconds. Difference means measured minus limit. Each supplied episode has its own findings.</desc>
 <rect width="100%" height="100%" fill="#f4f7fa"/>
 <rect width="1200" height="102" fill="#17263b"/>
@@ -11,23 +11,25 @@
 <rect x="42" y="251" width="8" height="104" fill="#263e59"/>
 <text x="70" y="286" font-size="25" font-weight="bold" fill="#263e59">Scenario &quot;artifact-store-loss&quot;:</text>
 <text x="70" y="321" font-size="24" fill="#17263b">IRON_EPISODES_RECORDED</text>
-<rect x="42" y="370" width="1116" height="197" fill="white" stroke="#acb9c8"/>
-<rect x="42" y="370" width="8" height="197" fill="#903e29"/>
+<rect x="42" y="370" width="1116" height="228" fill="white" stroke="#acb9c8"/>
+<rect x="42" y="370" width="8" height="228" fill="#903e29"/>
 <text x="70" y="405" font-size="25" font-weight="bold" fill="#903e29">Episode &quot;episode-slow&quot;:</text>
 <text x="70" y="440" font-size="24" fill="#17263b">IRON_TARGET_MISSED | age (days) 1</text>
 <text x="70" y="471" font-size="24" fill="#17263b">Restoration: measured 2400 s; limit 1800 s; difference +600 s</text>
-<text x="70" y="502" font-size="24" fill="#17263b">Recovery point gap: measured 600 s; limit 900 s; difference -300 s</text>
-<text x="70" y="533" font-size="24" fill="#17263b">Flags: target-missed</text>
-<rect x="42" y="582" width="1116" height="197" fill="white" stroke="#acb9c8"/>
-<rect x="42" y="582" width="8" height="197" fill="#205653"/>
-<text x="70" y="617" font-size="25" font-weight="bold" fill="#205653">Episode &quot;episode-later-within&quot;:</text>
-<text x="70" y="652" font-size="24" fill="#17263b">IRON_WITHIN_DECLARED_TARGETS | age (days) 0</text>
-<text x="70" y="683" font-size="24" fill="#17263b">Restoration: measured 1200 s; limit 1800 s; difference -600 s</text>
-<text x="70" y="714" font-size="24" fill="#17263b">Recovery point gap: measured 600 s; limit 900 s; difference -300 s</text>
-<text x="70" y="745" font-size="24" fill="#17263b">Flags: none</text>
-<rect x="42" y="794" width="1116" height="135" fill="white" stroke="#acb9c8"/>
-<rect x="42" y="794" width="8" height="135" fill="#263e59"/>
-<text x="70" y="829" font-size="25" font-weight="bold" fill="#263e59">Intake and interpretation</text>
-<text x="70" y="864" font-size="24" fill="#17263b">Retained intake rows: 3; unassigned exercises: 0.</text>
-<text x="70" y="895" font-size="24" fill="#17263b">Each episode is read separately.</text>
+<text x="70" y="502" font-size="24" fill="#17263b">Recovery point gap: measured 600 s; limit 900 s; difference -300 </text>
+<text x="70" y="533" font-size="24" fill="#17263b">s</text>
+<text x="70" y="564" font-size="24" fill="#17263b">Flags: target-missed</text>
+<rect x="42" y="613" width="1116" height="228" fill="white" stroke="#acb9c8"/>
+<rect x="42" y="613" width="8" height="228" fill="#205653"/>
+<text x="70" y="648" font-size="25" font-weight="bold" fill="#205653">Episode &quot;episode-later-within&quot;:</text>
+<text x="70" y="683" font-size="24" fill="#17263b">IRON_WITHIN_DECLARED_TARGETS | age (days) 0</text>
+<text x="70" y="714" font-size="24" fill="#17263b">Restoration: measured 1200 s; limit 1800 s; difference -600 s</text>
+<text x="70" y="745" font-size="24" fill="#17263b">Recovery point gap: measured 600 s; limit 900 s; difference -300 </text>
+<text x="70" y="776" font-size="24" fill="#17263b">s</text>
+<text x="70" y="807" font-size="24" fill="#17263b">Flags: none</text>
+<rect x="42" y="856" width="1116" height="135" fill="white" stroke="#acb9c8"/>
+<rect x="42" y="856" width="8" height="135" fill="#263e59"/>
+<text x="70" y="891" font-size="25" font-weight="bold" fill="#263e59">Intake and interpretation</text>
+<text x="70" y="926" font-size="24" fill="#17263b">Retained intake rows: 3; unassigned exercises: 0.</text>
+<text x="70" y="957" font-size="24" fill="#17263b">Each episode is read separately.</text>
 </svg>

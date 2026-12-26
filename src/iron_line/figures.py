@@ -14,7 +14,7 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
-import textwrap
+import unicodedata
 from typing import Any
 
 from . import (
@@ -29,6 +29,7 @@ from . import (
 
 FIGURE_REGISTRY_JSON = "figure_registry.json"
 COVER_ID = "iron-line-cover"
+_CARD_TEXT_WIDTH = 1040
 
 
 def _xml_text(value):
@@ -69,8 +70,8 @@ def _svg(title, description, sections):
     ]
     y = 132
     for label, lines, accent in sections:
-        wrapped_label = _lines(label)
-        wrapped_lines = [part for line in lines for part in _lines(line)]
+        wrapped_label = _lines(label, _CARD_TEXT_WIDTH, 25)
+        wrapped_lines = [part for line in lines for part in _lines(line, _CARD_TEXT_WIDTH, 24)]
         block_height = 38 + 35 * len(wrapped_label) + 31 * len(wrapped_lines)
         body.append(
             f'<rect x="42" y="{y}" width="1116" height="{block_height}" fill="white" stroke="#acb9c8"/>'
@@ -99,16 +100,57 @@ def _svg(title, description, sections):
     )
 
 
-def _lines(text):
+def _glyph_em(character: str) -> float:
+    """Conservative advance width in em for DejaVu Sans and CJK fallbacks."""
+    if unicodedata.combining(character):
+        return 0.0
+    east_asian = unicodedata.east_asian_width(character)
+    if east_asian in ("W", "F"):
+        return 1.15
+    if east_asian == "A":
+        return 1.05
+    if ord(character) > 0x7F:
+        return 1.0
+    if character == " ":
+        return 0.4
+    if character in "ilI.,:;'`!|":
+        return 0.45
+    if character in "MWmw@%&—–…":
+        return 1.05
+    if character.isupper():
+        return 0.85
+    if character in "0123456789":
+        return 0.72
+    return 0.75
+
+
+def _lines(text, max_width=_CARD_TEXT_WIDTH, font_size=24):
+    """Wrap *text* by conservative glyph width, preserving all characters."""
     _xml_text(text)
-    return textwrap.wrap(
-        text,
-        width=67,
-        break_long_words=True,
-        break_on_hyphens=False,
-        replace_whitespace=False,
-        drop_whitespace=False,
-    ) or [""]
+    lines = []
+    remaining = text
+    while remaining:
+        width = 0.0
+        index = 0
+        last_space = -1
+        while index < len(remaining):
+            character = remaining[index]
+            advance = _glyph_em(character) * font_size
+            if index > 0 and width + advance > max_width:
+                break
+            if character == " ":
+                last_space = index
+            width += advance
+            index += 1
+        if index == len(remaining):
+            lines.append(remaining)
+            break
+        if index == 0:
+            index = 1
+        cut = last_space + 1 if last_space > 0 else index
+        lines.append(remaining[:cut])
+        remaining = remaining[cut:]
+    return lines or [""]
 
 
 def _metric_text(value):

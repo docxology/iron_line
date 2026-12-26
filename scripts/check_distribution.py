@@ -13,12 +13,19 @@ import sysconfig
 from tempfile import TemporaryDirectory
 
 
+def _installed_under_prefix(origin: Path, prefix: Path) -> bool:
+    """Compare resolved paths so symlinked temporary roots (macOS /tmp) work."""
+    return Path(origin).resolve().is_relative_to(Path(prefix).resolve())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", type=Path, help="path to data/examples/recovery.json")
     fixture = parser.parse_args().fixture.resolve(strict=True)
     module = find_spec("iron_line")
-    assert module and module.origin and Path(module.origin).resolve().is_relative_to(sys.prefix)
+    assert (
+        module and module.origin and _installed_under_prefix(Path(module.origin), Path(sys.prefix))
+    )
     assert (Path(module.origin).resolve().parent / "py.typed").is_file()
     cli = shutil.which("iron-line", path=sysconfig.get_path("scripts"))
     assert cli, "the distribution must install the iron-line entry point"

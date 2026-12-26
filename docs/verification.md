@@ -35,7 +35,7 @@ skipped.
 
 | Command | Proves |
 | --- | --- |
-| `uv run --no-sync python scripts/check_versioning.py --root .` | Version `0.2.2` is SemVer and agrees across `pyproject.toml`, `src/iron_line/__init__.py` `__version__`, `CITATION.cff`, and the newest released `CHANGELOG.md` heading; required CITATION fields exist; `Unreleased` is present |
+| `uv run --no-sync python scripts/check_versioning.py --root .` | Version `0.2.2` is SemVer and agrees across `pyproject.toml`, `src/iron_line/__init__.py` `__version__`, `CITATION.cff`, and the newest released `CHANGELOG.md` heading; required CITATION fields exist; warns when `Unreleased` is absent |
 | `uv run --no-sync python scripts/build_api_docs.py --check` | `docs/api/index.md` exactly matches the AST-generated public API index for `src/iron_line/` (no hand edits or drift) |
 | `uv run --no-sync python scripts/render_manuscript.py --root . --validate-only` | `docs/manuscript/` has README, bibliography, config mapping, title/version/authors/publication, ordered `files` list, every listed section present and non-empty, paths confined, and no unresolved placeholders |
 | `uv run --no-sync python scripts/render_manuscript.py --root . --formats md,html` | Manuscript renders deterministically offline into ignored `output/manuscript/` with `render_manifest.json` SHA-256 digests |
@@ -87,7 +87,7 @@ and runs:
   not a claim about observed exercises, recovery performance, or compliance
   with any external framework.
 
-## Local validation record (2026-12-26 compliance branch)
+## Local validation record (2026-12-26 repository-standard validation)
 
 Environment: Python 3.14.10 with the locked development environment
 (`uv sync --locked --extra dev --python 3.14`), after rendering

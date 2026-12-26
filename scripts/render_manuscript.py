@@ -352,10 +352,13 @@ def check_manuscript(root: Path, output_dir=None):
         )
         return checks
     base = root / MANUSCRIPT_DIR
+    sources = manifest.get("sources")
+    if not isinstance(sources, dict):
+        sources = {}
     stale = [
         n
-        for n, d in (manifest.get("sources") or {}).items()
-        if not (base / n).is_file() or _sha256(base / n) != d
+        for n, d in sources.items()
+        if not isinstance(d, str) or not (base / n).is_file() or _sha256(base / n) != d
     ]
     checks.append(
         _check(
@@ -365,10 +368,80 @@ def check_manuscript(root: Path, output_dir=None):
             ", ".join(stale) or "sources match manifest",
         )
     )
+    expected_names = None
+    try:
+        config = _load_config(root)
+        listed, errors = _listed(root, config)
+        if not errors:
+            expected_names = listed
+    except (OSError, ValueError, yaml.YAMLError):
+        expected_names = None
+    source_keys = set(sources)
+    if expected_names is None:
+        checks.append(
+            _check(
+                "manuscript.render.source_set",
+                "required",
+                False,
+                "cannot determine current manuscript files from config.yaml",
+            )
+        )
+    else:
+        missing = sorted(set(expected_names) - source_keys)
+        extra = sorted(source_keys - set(expected_names))
+        source_set_ok = not missing and not extra
+        problems = []
+        if missing:
+            problems.append("missing: " + ", ".join(missing))
+        if extra:
+            problems.append("unexpected: " + ", ".join(extra))
+        checks.append(
+            _check(
+                "manuscript.render.source_set",
+                "required",
+                source_set_ok,
+                "; ".join(problems) or "manifest source keys match config.yaml files",
+            )
+        )
+    config_path = base / "config.yaml"
+    config_digest = manifest.get("config")
+    config_ok = (
+        isinstance(config_digest, str)
+        and config_path.is_file()
+        and _sha256(config_path) == config_digest
+    )
+    checks.append(
+        _check(
+            "manuscript.render.config",
+            "required",
+            config_ok,
+            "config.yaml matches manifest" if config_ok else "config.yaml differs from manifest",
+        )
+    )
+    bib_path = base / "references.bib"
+    bibliography_digest = manifest.get("bibliography")
+    bibliography_ok = (
+        isinstance(bibliography_digest, str)
+        and bib_path.is_file()
+        and _sha256(bib_path) == bibliography_digest
+    )
+    checks.append(
+        _check(
+            "manuscript.render.bibliography",
+            "required",
+            bibliography_ok,
+            "references.bib matches manifest"
+            if bibliography_ok
+            else "references.bib differs from manifest",
+        )
+    )
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, dict):
+        outputs = {}
     bad = [
         n
-        for n, d in (manifest.get("outputs") or {}).items()
-        if not (out / n).is_file() or _sha256(out / n) != d
+        for n, d in outputs.items()
+        if not isinstance(d, str) or not (out / n).is_file() or _sha256(out / n) != d
     ]
     checks.append(
         _check(

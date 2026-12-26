@@ -4,6 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
+import struct
+import zlib
 from xml.etree import ElementTree
 
 import pytest
@@ -11,6 +14,83 @@ import pytest
 from iron_line import Declaration, canonical_json, content_digest, read_recovery
 from iron_line.figures import build_all, build_png
 from test_recovery import exercise, scenario
+
+
+def _png_image(path: Path):
+    """Decode an 8-bit RGB/RGBA non-interlaced PNG into rows of RGB bytes."""
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    offset = 8
+    idat = bytearray()
+    width = height = color_type = None
+    while offset < len(data):
+        length, kind = struct.unpack(">I4s", data[offset : offset + 8])
+        chunk = data[offset + 8 : offset + 8 + length]
+        offset += 12 + length
+        if kind == b"IHDR":
+            width, height, depth, color_type, compression, filter_method, interlace = struct.unpack(
+                ">IIBBBBB", chunk
+            )
+            assert depth == 8 and compression == 0 and filter_method == 0
+            assert interlace == 0 and color_type in (2, 6)
+        elif kind == b"IDAT":
+            idat.extend(chunk)
+        elif kind == b"IEND":
+            break
+    assert width is not None and height is not None and color_type is not None
+    channels = 3 if color_type == 2 else 4
+    raw = zlib.decompress(bytes(idat))
+    stride = width * channels
+    rows = []
+    previous = bytearray(stride)
+    position = 0
+    for _ in range(height):
+        filter_type = raw[position]
+        position += 1
+        line = bytearray(raw[position : position + stride])
+        position += stride
+        if filter_type == 1:
+            for index in range(channels, stride):
+                line[index] = (line[index] + line[index - channels]) & 0xFF
+        elif filter_type == 2:
+            for index in range(stride):
+                line[index] = (line[index] + previous[index]) & 0xFF
+        elif filter_type == 3:
+            for index in range(stride):
+                left = line[index - channels] if index >= channels else 0
+                line[index] = (line[index] + ((left + previous[index]) >> 1)) & 0xFF
+        elif filter_type == 4:
+            for index in range(stride):
+                left = line[index - channels] if index >= channels else 0
+                above = previous[index]
+                upper_left = previous[index - channels] if index >= channels else 0
+                estimate = left + above - upper_left
+                left_distance = abs(estimate - left)
+                above_distance = abs(estimate - above)
+                corner_distance = abs(estimate - upper_left)
+                predictor = (
+                    left
+                    if left_distance <= above_distance and left_distance <= corner_distance
+                    else (above if above_distance <= corner_distance else upper_left)
+                )
+                line[index] = (line[index] + predictor) & 0xFF
+        elif filter_type != 0:
+            raise AssertionError(f"unsupported PNG filter {filter_type}")
+        rows.append(bytes(line))
+        previous = line
+    return width, height, channels, rows
+
+
+def _svg_card_boxes(path: Path):
+    namespace = "{http://www.w3.org/2000/svg}"
+    document = ElementTree.fromstring(path.read_bytes())
+    boxes = []
+    for rect in document.findall(namespace + "rect"):
+        if all(key in rect.attrib for key in ("x", "y", "width", "height")):
+            x = float(rect.attrib["x"])
+            y = float(rect.attrib["y"])
+            boxes.append((x, y, x + float(rect.attrib["width"]), y + float(rect.attrib["height"])))
+    return boxes, float(document.attrib["width"]), float(document.attrib["height"])
 
 
 @pytest.mark.parametrize("forbidden", ("\u0000", "\ufffe", "\x0b", "\x0c"))
@@ -40,8 +120,46 @@ def test_xml_metacharacters_and_supplementary_unicode_remain_renderable(tmp_path
     assert selected.scenario_id in " ".join(document.itertext())
 
 
+def test_long_ascii_and_cjk_ids_stay_within_cards_when_rasterized(tmp_path):
+    if not shutil.which("rsvg-convert"):
+        pytest.skip("real librsvg required")
+    selected = scenario(scenario_id="W" * 58)
+    declaration = Declaration(
+        selected.subject_id,
+        (selected,),
+        (exercise(selected, exercise_id="資源" * 40),),
+    )
+    output = tmp_path / "figures"
+    manifest = build_all(output, declaration=declaration, as_of="2026-10-20")
+    background = (244, 247, 250)
+    for entry in manifest["figures"]:
+        figure_id = entry["figure_id"]
+        png = build_png(output, figure_id)
+        boxes, width, height = _svg_card_boxes(output / f"{figure_id}.svg")
+        png_width, png_height, channels, rows = _png_image(png)
+        assert png_width == int(width) and png_height == int(height)
+        allowed = [
+            (
+                int(x0) - 2,
+                int(y0) - 2,
+                int(x1) + 2,
+                int(y1) + 2,
+            )
+            for x0, y0, x1, y1 in boxes
+        ]
+        for y in range(103, png_height):
+            row = rows[y]
+            for x in range(png_width):
+                if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in allowed):
+                    continue
+                index = x * channels
+                pixel = (row[index], row[index + 1], row[index + 2])
+                assert pixel == background, (
+                    f"{figure_id} painted ({x}, {y}) outside its cards: {pixel}"
+                )
+
+
 def test_real_rasterization_binds_every_episode_and_source(tmp_path):
-    import shutil
     from iron_line.figures import main
 
     if not shutil.which("rsvg-convert"):

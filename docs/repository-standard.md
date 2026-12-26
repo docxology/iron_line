@@ -2,7 +2,7 @@
 
 This document is the normative standard for repositories in the `docxology`
 fleet. It is aligned with `docxology/template` (the manuscript-rendering and
-research-codebase meta-repo) and demonstrated by this repository,
+research-codebase meta-repo) and demonstrated by
 `docxology/template_docxology_public`. The conformance checker in
 `src/template_docxology_public/compliance.py` and `compliance_profile.yaml`
 implement the machine-checkable subset.
