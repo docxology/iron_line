@@ -27,7 +27,7 @@ dependencies = []
 iron-line = "iron_line.cli:main"
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "pytest>=8.3", "pytest-cov>=6", "ruff>=0.9", "mypy>=1.15", "setuptools==84.2.1"]
+dev = ["build>=1.2", "pytest>=8.3", "pytest-cov>=6", "pyyaml>=6.0", "ruff>=0.9", "mypy>=1.15", "setuptools==84.2.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

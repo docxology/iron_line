@@ -1,7 +1,8 @@
 """Iron 0.2.2: documented recovery, not recovery certification."""
 
+__version__ = "0.2.2"
+
 from .core import (
-    __version__,
     Declaration,
     DeclarationError,
     Exercise,

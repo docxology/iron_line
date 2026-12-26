@@ -16,6 +16,14 @@ keywords:
   - "documented recovery"
   - "scenario-bound exercises"
   - "recorded target comparisons"
+files:
+  - "00-abstract.md"
+  - "01-introduction.md"
+  - "02-method.md"
+  - "03-examples.md"
+  - "04-custody-and-limits.md"
+  - "05-conclusion.md"
+  - "99-references.md"
 render:
   formats:
     pdf: true
