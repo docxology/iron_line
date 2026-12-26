@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Adopt the docxology public-repository standard surfaces: contributing guide,
+  documentation index, verification commands, task guides, release notes,
+  CodeMeta metadata, compliance profile, convenience `run.sh`, generated API
+  index, and offline manuscript, version, and compliance check scripts.
+- Record the ordered manuscript `files` list using the existing hyphen-named
+  section sources and add the `Unreleased` section. This documentation work
+  does not change the 0.2.2 software behavior, archive format, release assets,
+  or any recorded DOI.
+
 ## 0.2.2 · 2026-12-24
 
 - Prepare the 0.2.2 source candidate. The December 10, 2026 working paper

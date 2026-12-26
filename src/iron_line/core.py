@@ -11,7 +11,8 @@ import json
 import re
 from typing import Any
 
-__version__ = "0.2.2"
+from . import __version__
+
 SCHEMA = "iron.declaration/1.0"
 REPORT_SCHEMA = "iron.report/1.0"
 EVALUATOR = "iron.recorded-target-comparison/1.0"

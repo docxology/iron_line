@@ -43,8 +43,9 @@ A complete typed Silver recovery-rehearsal attachment or Blue verification attac
 
 ## Source and publication
 
-- [API](docs/api.md), [schemas and intake](docs/schema.md), [archive/envelope](docs/archive.md)
-- [Documentation index](docs/README.md), [manuscript](docs/manuscript/README.md), [rendering and publication](docs/publication.md)
+- [API](docs/api.md), [generated API index](docs/api/index.md), [schemas and intake](docs/schema.md), [archive/envelope](docs/archive.md)
+- [Documentation index](docs/documentation-index.md), [verification](docs/verification.md), [repository standard](docs/repository-standard.md)
+- [Manuscript](docs/manuscript/README.md), [rendering and publication](docs/publication.md)
 - [Changelog](CHANGELOG.md), [citation](CITATION.cff)
 
 Native SVGs are deterministic projections of the complete report. PNGs use real librsvg rendering with source/output/renderer/environment provenance. Generated examples and plates are under `output/`; clean-checkout manuscript SVGs are tracked under `docs/manuscript/figures/`. Reproduce them using the [native recipes](docs/publication.md). Software release **v0.2.2** is dated December 24, 2026 and has no assigned DOI. The December 10,
@@ -56,4 +57,20 @@ the [corrective patch release uses tag v0.2.2](https://github.com/docxology/iron
 See the [publication guide](docs/publication.md#source-and-release-history) for
 the earlier GitHub releases, dates, and source revisions.
 
-Daniel Ari Friedman · ORCID [0000-0001-6232-9096](https://orcid.org/0000-0001-6232-9096) · Active Inference Institute · daniel@activeinference.institute. Code is Apache-2.0. Authored prose and artwork are CC BY 4.0.
+Daniel Ari Friedman · ORCID [0000-0001-6232-9096](https://orcid.org/0000-0001-6232-9096) · Active Inference Institute · daniel@activeinference.institute.
+
+## Tests, license, and citation
+
+- **Tests:** install the development extra (`uv sync --locked --extra dev`),
+  then run the test suite with `uv run --no-sync python -m pytest -q` or
+  `./run.sh test`. The full local check set—lint, typing, tests, version, API
+  index, manuscript render/check, build reproducibility, and standard
+  compliance—is recorded in [docs/verification.md](docs/verification.md).
+- **License:** source code is Apache-2.0 ([LICENSE](LICENSE)); authored prose,
+  manuscript, and figure artwork are CC BY 4.0
+  ([LICENSE-CONTENT](LICENSE-CONTENT)); attribution is in [NOTICE](NOTICE).
+- **Citation:** cite the software using [CITATION.cff](CITATION.cff) and see
+  [the release guide](docs/guides/versioning-and-releases.md) for the v0.2.2
+  software release and the v0.2.1 working-paper edition DOI.
+- **Standard:** this repository follows the
+  [docxology public-repository standard](docs/repository-standard.md).

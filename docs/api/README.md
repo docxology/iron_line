@@ -16,3 +16,12 @@ rules, the [schema guide](../schema.md) for accepted record shapes, and the
 Iron compares the supplied records. It does not fetch references,
 authenticate observations, or grant permission. See the
 [interpretation limits](../nonclaims.md).
+
+## Generated API index
+
+[`index.md`](index.md) is generated from the public source modules under
+`src/iron_line/` by [`scripts/build_api_docs.py`](../../scripts/build_api_docs.py).
+Regenerate it with `python scripts/build_api_docs.py --write` and verify it is
+current with `python scripts/build_api_docs.py --check`; never hand-edit it.
+The narrative [API reference](../api.md) remains the place for validation
+rules, semantics, and examples.

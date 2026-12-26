@@ -74,3 +74,26 @@ jobs:
           uv run --no-sync python -c "import os, sys, xml.etree.ElementTree as ET; skipped = ET.parse(os.path.join(os.environ['RUNNER_TEMP'], 'figure-junit.xml')).getroot().findall('.//skipped'); sys.exit('real-renderer figure tests were skipped' if skipped else 0)"
       - name: Build native plates with renderer provenance
         run: uv run --no-sync python -m iron_line.figures data/examples/recovery.json --as-of 2026-10-20 --output-dir output/figures --png
+  standard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: "0.14.0"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.14'
+      - name: Verify locked development environment
+        run: uv lock --check
+      - name: Sync locked development environment
+        run: uv sync --locked --extra dev --python 3.14
+      - name: Check version, generated API index, manuscript, and standard compliance
+        run: |
+          uv run --no-sync python scripts/check_versioning.py --root .
+          uv run --no-sync python scripts/build_api_docs.py --check
+          uv run --no-sync python scripts/render_manuscript.py --root . --formats md,html
+          uv run --no-sync python scripts/render_manuscript.py --root . --check
+          uv run --no-sync python scripts/check_compliance.py --root .
+      - name: Run native test suite
+        run: uv run --no-sync python -m pytest --no-cov

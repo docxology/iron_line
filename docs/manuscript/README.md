@@ -19,8 +19,29 @@ tracked SVGs are exact builder output for `data/examples/recovery.json` at
 `2026-10-20`; no native report, registry, PNG, or provenance file is committed.
 The December 10, 2026 working paper edition (software 0.2.1) retains its
 edition DOI `10.5281/zenodo.25069693`; the 0.2.2 candidate has no assigned DOI.
-[Configuration](config.yaml) controls the edition and cover.
-[Bibliography](references.bib) and [preamble](preamble.md) provide the sources
-and document layout. Rebuilding full-resolution PNGs in `output/figures` remains
-part of publication preparation; build and validate the PDF, HTML, and EPUB with
-the pinned Template steps. [Native figures](../publication.md#figures) · [Build and validation](../publication.md#manuscript)
+[Configuration](config.yaml) controls the edition, cover, and ordered `files`
+list. [Bibliography](references.bib) and [preamble](preamble.md) provide the
+sources and document layout. Rebuilding full-resolution PNGs in
+`output/figures` remains part of publication preparation; build and validate
+the PDF, HTML, and EPUB with the pinned Template steps. [Native figures](../publication.md#figures) · [Build and validation](../publication.md#manuscript)
+
+## Repository-standard validation
+
+The ordered `files` list in [config.yaml](config.yaml) enumerates the existing
+hyphen-named section sources above (`00-abstract.md` through
+`99-references.md`) in reading order. These files remain the canonical
+manuscript sources hydrated for the pinned Template pipeline; `preamble.md` is
+retained as layout metadata rather than a listed section. The adopter's
+underscore-named skeleton sections were removed because they duplicated these
+sources; no placeholder tokens were introduced.
+
+Validate and render the standalone sources offline with:
+
+```bash
+python scripts/render_manuscript.py --root . --formats md,html
+python scripts/render_manuscript.py --root . --check
+```
+
+Rendered output is written under the ignored `output/manuscript/` directory
+with a deterministic `render_manifest.json`; see
+[the manuscript rendering guide](../guides/manuscript-rendering.md).
