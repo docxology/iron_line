@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions for new development. Existing release tags, dates and archive identifiers stay with their original editions.
+
 ### Added
 
 - Adopt the docxology public-repository standard surfaces: contributing guide,
