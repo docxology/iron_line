@@ -114,7 +114,7 @@ Additional rules:
   1. `pyproject.toml` → `[project].version`
   2. package `__version__` (`src/<package>/__init__.py`)
   3. `CITATION.cff` → `version`
-  4. newest released `CHANGELOG.md` heading
+  4. latest numbered `CHANGELOG.md` heading
 - `CHANGELOG.md` MUST follow Keep a Changelog and SHOULD keep an `Unreleased`
   section.
 - Releases SHOULD add `docs/releases/v<version>.md` and record validation
@@ -185,7 +185,7 @@ implementation here:
 
 | Surface | Iron Line implementation |
 | --- | --- |
-| Package and version | `iron_line` `0.2.2` under `src/iron_line/`; Python >=3.10, standard-library-only runtime; version aligned in `pyproject.toml`, package `__version__`, `CITATION.cff`, and the newest released `CHANGELOG.md` heading (`0.2.2`) |
+| Package and version | `iron_line` `2026.12.29` under `src/iron_line/`; Python >=3.10, standard-library-only runtime; version aligned in `pyproject.toml`, package `__version__`, `CITATION.cff`, and the newest released `CHANGELOG.md` heading (`0.2.2`) |
 | Manuscript | `docs/manuscript/` sources use the existing hyphen names `00-abstract.md` through `99-references.md`, listed in order under `files` in `docs/manuscript/config.yaml`; `preamble.md` stays layout metadata; tracked builder SVG plates live under `docs/manuscript/figures/`; no unresolved placeholders |
 | API reference | Narrative [api.md](api.md) and [api/README.md](api/README.md) plus generated [api/index.md](api/index.md) checked by `scripts/build_api_docs.py --check` |
 | Verification scripts | `scripts/check_versioning.py`, `scripts/render_manuscript.py`, `scripts/check_compliance.py`, and `scripts/build_api_docs.py`, with `run.sh` as convenience entry point |

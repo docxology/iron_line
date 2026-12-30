@@ -73,9 +73,9 @@ gates in CI. Do not fabricate reports, receipts, images, or provenance.
 
 ## Versioning and releases
 
-The current software version is `0.2.2`, aligned across `pyproject.toml`,
-`src/iron_line/__init__.py` (`__version__`), `CITATION.cff`, and the newest
-released `CHANGELOG.md` heading. The `[Unreleased]` section is for pending work.
+The planned software version is `2026.12.29`, aligned across `pyproject.toml`,
+`src/iron_line/__init__.py` (`__version__`), `CITATION.cff`, and the latest
+numbered `CHANGELOG.md` heading. The `[Unreleased]` section is for pending work.
 
 Software release v0.2.2 is dated December 24, 2026 and has no assigned DOI. The
 December 10, 2026 working-paper edition DOI `10.5281/zenodo.25069693` and the

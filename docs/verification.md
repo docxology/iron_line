@@ -1,7 +1,7 @@
 # Verification — Iron Line
 
 This page records the exact reproducible commands for `docxology/iron_line` at
-version `0.2.2` and what each check proves. Run all commands from the
+version `2026.12.29` and what each check proves. Run all commands from the
 repository root with the development extra installed:
 
 ```bash
@@ -35,7 +35,7 @@ skipped.
 
 | Command | Proves |
 | --- | --- |
-| `uv run --no-sync python scripts/check_versioning.py --root .` | Version `0.2.2` is SemVer and agrees across `pyproject.toml`, `src/iron_line/__init__.py` `__version__`, `CITATION.cff`, and the newest released `CHANGELOG.md` heading; required CITATION fields exist; warns when `Unreleased` is absent |
+| `uv run --no-sync python scripts/check_versioning.py --root .` | Version `2026.12.29` uses CalVer and agrees across `pyproject.toml`, `src/iron_line/__init__.py` `__version__`, `CITATION.cff`, and the latest numbered `CHANGELOG.md` heading; required CITATION fields exist; warns when `Unreleased` is absent |
 | `uv run --no-sync python scripts/build_api_docs.py --check` | `docs/api/index.md` exactly matches the AST-generated public API index for `src/iron_line/` (no hand edits or drift) |
 | `uv run --no-sync python scripts/render_manuscript.py --root . --validate-only` | `docs/manuscript/` has README, bibliography, config mapping, title/version/authors/publication, ordered `files` list, every listed section present and non-empty, paths confined, and no unresolved placeholders |
 | `uv run --no-sync python scripts/render_manuscript.py --root . --formats md,html` | Manuscript renders deterministically offline into ignored `output/manuscript/` with `render_manifest.json` SHA-256 digests |
@@ -60,9 +60,9 @@ and runs:
   manuscript validate/render/check, standard compliance, and the native test
   suite (`--no-cov`; the `native` matrix owns the coverage gate).
 
-## Expected results (v0.2.2)
+## Expected results (v2026.12.29)
 
-- `check_versioning`: exits 0, reports `version=0.2.2` with all checks passing.
+- `check_versioning`: exits 0, reports `version=2026.12.29` with all checks passing.
 - `build_api_docs --check`: prints `docs/api/index.md is current` and exits 0.
 - `render_manuscript`: writes `_combined_manuscript.md`, `manuscript.html`, and
   `render_manifest.json` under `output/manuscript/`; PDF is skipped only when

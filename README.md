@@ -2,6 +2,8 @@
 
 **Comparing recorded recovery exercises with declared targets**
 
+Development version **2026.12.29** uses calendar versioning. Cite the exact commit when evaluating this candidate.
+
 Iron gives a recovery reviewer a comparison for each recorded exercise. Supply a
 bounded disruption, acceptable restored condition, procedure, environment,
 targets, required outcomes, the episode records and a review date. The command

@@ -25,7 +25,7 @@ docs/manuscript/
 ```
 
 `docs/manuscript/config.yaml` declares `paper.title` and `paper.version`
-(`0.2.2`), non-empty `authors`, publication facts (software 0.2.2 has no DOI;
+(`2026.12.29`), non-empty `authors`, publication facts (development version 2026.12.29 has no DOI;
 the working-paper edition DOI belongs to 0.2.1), render formats, and the
 ordered `files` list. The tracked SVG plates are exact disclosure-reviewed
 builder output for `data/examples/recovery.json` at `2026-10-20`; no native

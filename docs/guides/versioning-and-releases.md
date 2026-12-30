@@ -2,9 +2,7 @@
 
 ## Scheme
 
-Iron Line uses **Semantic Versioning** (`MAJOR.MINOR.PATCH`, optional
-`-prerelease`/`+build`); the docxology checker also accepts calendar versioning
-(`YYYY.MM.DD` with optional `.N`). The current version is **`0.2.2`**.
+Iron Line uses calendar versions (`YYYY.MM.DD` with optional `.N` for same-day revisions). The planned version is **`2026.12.29`**.
 
 ## Aligned version locations
 
@@ -13,7 +11,7 @@ Iron Line uses **Semantic Versioning** (`MAJOR.MINOR.PATCH`, optional
 | `pyproject.toml` | `[project].version` |
 | `src/iron_line/__init__.py` | `__version__` |
 | `CITATION.cff` | top-level `version:` |
-| `CHANGELOG.md` | newest released heading (`## 0.2.2 · 2026-12-24`) |
+| `CHANGELOG.md` | latest numbered heading (`## [2026.12.29] (planned)`) |
 
 The package root `__version__` is the single literal version imported by the
 CLI, figures, and core evaluation policy. Check consistency with:
@@ -30,14 +28,14 @@ Bump the version in all four locations together and add release notes under
 ## Changelog
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Keep `## [Unreleased]` at the top for pending changes; the newest released
+Keep `## [Unreleased]` at the top for pending changes; the latest numbered
 heading must match the package version, and `Unreleased` is never treated as a
 released version.
 
 ## Citation and DOI facts
 
 - `CITATION.cff` carries title, type, author with ORCID, repository code,
-  license, version `0.2.2`, date-released `2026-12-24`, abstract, and keywords.
+  license, planned version `2026.12.29`, abstract, and keywords. Record a release date only on publication.
 - Software release **v0.2.2** (December 24, 2026) has **no assigned DOI**.
 - The December 10, 2026 working-paper edition uses software release **v0.2.1**
   and DOI `10.5281/zenodo.25069693`; the series concept DOI is
@@ -45,7 +43,7 @@ released version.
   must never be attributed to 0.2.2.
 - Never invent a DOI, PyPI publication claim, or Zenodo deposit. `CITATION.cff`
   records the v0.2.1 preferred-citation DOI under `preferred-citation` for the
-  working paper while the software `version` remains `0.2.2`.
+  working paper while the software `version` tracks the current development candidate.
 
 ## Release checklist
 
@@ -66,4 +64,4 @@ released version.
 
 Historical releases and the pinned Template render steps are recorded in
 [the publication guide](../publication.md#source-and-release-history), and
-current notes are in [../releases/v0.2.2.md](../releases/v0.2.2.md).
+v0.2.2 notes are in [../releases/v0.2.2.md](../releases/v0.2.2.md).

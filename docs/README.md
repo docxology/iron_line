@@ -20,4 +20,4 @@ records, including incomplete evidence and adverse results.
 - [guides/getting-started.md](guides/getting-started.md) · [guides/testing.md](guides/testing.md) · [guides/manuscript-rendering.md](guides/manuscript-rendering.md) · [guides/versioning-and-releases.md](guides/versioning-and-releases.md)
 - [manuscript/README.md](manuscript/README.md) — manuscript sources and build/validation notes
 - [api/README.md](api/README.md) — API reference overview and [generated index](api/index.md)
-- [releases/v0.2.2.md](releases/v0.2.2.md) — release notes for the current software version
+- [releases/v0.2.2.md](releases/v0.2.2.md) — release notes for the previous corrective patch

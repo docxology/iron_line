@@ -41,10 +41,19 @@ def _metadata_tree(tmp_path: Path) -> Path:
     return root
 
 
+def _software_version(root):
+    line = next(
+        line
+        for line in (root / "pyproject.toml").read_text(encoding="utf-8").splitlines()
+        if line.startswith("version = ")
+    )
+    return line.split('"')[1]
+
+
 def test_check_versioning_root_from_another_cwd(tmp_path):
     result = _run_versioning(ROOT, cwd=tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "version=0.2.2" in result.stdout
+    assert f"version={_software_version(ROOT)}" in result.stdout
     assert "ok=True" in result.stdout
     assert "versioning.citation.title" in result.stdout
     assert "versioning.changelog.unreleased" in result.stdout
@@ -54,7 +63,9 @@ def test_check_versioning_rejects_bad_version(tmp_path):
     root = _metadata_tree(tmp_path)
     pyproject = root / "pyproject.toml"
     pyproject.write_text(
-        pyproject.read_text(encoding="utf-8").replace('version = "0.2.2"', 'version = "0.2"'),
+        pyproject.read_text(encoding="utf-8").replace(
+            f'version = "{_software_version(root)}"', 'version = "0.2"'
+        ),
         encoding="utf-8",
     )
     result = _run_versioning(root, cwd=tmp_path)
@@ -147,7 +158,7 @@ def test_manuscript_check_detects_source_and_metadata_mutations(tmp_path, module
         if mutation == "title":
             text = text.replace("The Iron Line: ", "The Iron Line: Edited ", 1)
         else:
-            text = text.replace('  version: "0.2.2"', '  version: "0.2.3"', 1)
+            text = text.replace(f'  version: "{_software_version(ROOT)}"', '  version: "0.2.3"', 1)
         config_path.write_text(text, encoding="utf-8")
         checks = _statuses(module, root, output)
         assert checks["manuscript.render.config"]["status"] == "fail"

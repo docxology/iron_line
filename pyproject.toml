@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iron_line"
-version = "0.2.2"
+version = "2026.12.29"
 description = "Scenario-bound documented recovery and recorded exercise-target comparisons"
 readme = "README.md"
 requires-python = ">=3.10"

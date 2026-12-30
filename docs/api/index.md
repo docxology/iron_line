@@ -4,7 +4,7 @@
 > under `src/iron_line/`. Do not edit by hand; verify with
 > `python scripts/build_api_docs.py --check`.
 
-Package version: `0.2.2`
+Package version: `2026.12.29`
 
 The narrative reference with validation rules and examples remains
 [`../api.md`](../api.md); this index is the machine-generated inventory of
@@ -22,7 +22,7 @@ public classes, functions, fields, methods, constants, and signatures.
 
 Source: `src/iron_line/__init__.py`
 
-Iron 0.2.2: documented recovery, not recovery certification.
+Iron compares documented recovery exercises with declared targets.
 
 Constants: `LINE_SET_BINDING`
 

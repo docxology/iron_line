@@ -1,6 +1,6 @@
-"""Iron 0.2.2: documented recovery, not recovery certification."""
+"""Iron compares documented recovery exercises with declared targets."""
 
-__version__ = "0.2.2"
+__version__ = "2026.12.29"
 
 from .core import (
     Declaration,

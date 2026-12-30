@@ -4,8 +4,8 @@ paper:
   cover:
     image: "figures/iron-line-cover.svg"
     alt: "Worked Iron pipeline. Declare the disruption, limits and outcomes, then compare each applicable episode. The example retains the restoration miss alongside the within-target episode."
-  version: "0.2.2"
-  date: "2026-12-24"
+  version: "2026.12.29"
+  date: "2026-12-29"
 authors:
   - name: "Daniel Ari Friedman"
     orcid: "0000-0001-6232-9096"
@@ -32,10 +32,11 @@ render:
     docx: false
     epub: true
 publication:
-  doi: "10.5281/zenodo.25069692"
+  concept_doi: "10.5281/zenodo.25069692"
+  release_status: "unreleased"
   archived_version: "0.2.1"
   archived_version_doi: "10.5281/zenodo.25069693"
-  doi_status: "10.5281/zenodo.25069693 identifies the December 10, 2026 working paper edition (software 0.2.1); 0.2.2 has no assigned DOI."
+  doi_status: "10.5281/zenodo.25069693 identifies the December 10, 2026 working paper edition (software 0.2.1); v0.2.2 and development version 2026.12.29 have no assigned DOI."
 metadata:
   license: "CC-BY-4.0 (prose and artwork), Apache-2.0 (code)"
   status: "Working paper with synthetic examples."

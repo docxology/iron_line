@@ -38,7 +38,7 @@ Open `output/pdf/iron_line_combined.pdf`, `output/web/index.html`, and `output/e
 Inspect the cover and accessible figures in all three formats. Check that both
 worked episodes appear, the cover links to the publication series DOI, and the
 abstract identifies the December 10, 2026 working paper edition DOI while
-stating that the 0.2.2 candidate has no assigned DOI. The bibliography's DOIs
+stating that the 2026.12.29 development candidate has no assigned DOI. The bibliography's DOIs
 identify the cited NIST works. Screen public artifacts for private source
 provenance and resolve rendering failures before publication.
 
